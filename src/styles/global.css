@@ -1,1 +1,49 @@
 @import "tailwindcss";
+
+html {
+  /* Police plus grande pour faciliter la lecture (retour des formateurs). */
+  font-size: 18px;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-base font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40;
+  }
+  .btn-on {
+    @apply border-sky-500 bg-sky-50 text-sky-700;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-base font-semibold text-white hover:bg-sky-700 disabled:opacity-40;
+  }
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  }
+}
+
+.current-flow {
+  stroke-dasharray: 4 16;
+  animation: flow 1s linear infinite;
+}
+.current-flow.reverse {
+  animation-direction: reverse;
+}
+@keyframes flow {
+  from { stroke-dashoffset: 20; }
+  to { stroke-dashoffset: 0; }
+}
+
+.halo {
+  animation: halo 1.2s ease-in-out infinite;
+}
+@keyframes halo {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.75; }
+}
+
+.terminal:hover {
+  fill: #f97316;
+}
