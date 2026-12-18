@@ -18,21 +18,21 @@ export default function ExerciseShell({ ex, board, boardTop, plan, planTitle, ac
   const done = useBoards((s) => s.done[ex.id]);
   const [showSituation, setShowSituation] = useState(false);
   return (
-    <div className="mx-auto max-w-[1800px] px-4 py-4">
-      <div className="mb-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-sky-600 px-4 py-1.5 text-lg font-bold text-white">Niveau {ex.niveau}</span>
-          <h1 className="text-2xl font-bold text-sky-700">{ex.title}</h1>
-          {done && <CheckCircle2 className="h-7 w-7 text-green-600" aria-label="Exercice réussi" />}
-        </div>
-        <p className="mt-2 text-lg text-slate-700">
-          🎯 {ex.objectif}{" "}
-          <button className="inline-flex items-center gap-1 text-base font-semibold text-amber-700 hover:underline" onClick={() => setShowSituation((v) => !v)}>
-            <Briefcase className="h-4 w-4" /> Situation pro
+    <div className="mx-auto max-w-[1800px] px-4 py-6 lg:px-8">
+      <div className="mb-6">
+        <h1 className="font-display text-4xl font-semibold leading-tight">
+          {ex.niveau} - {ex.title}
+          {done && <CheckCircle2 className="mb-1 ml-3 inline h-8 w-8 text-green-600" aria-label="Exercice réussi" />}
+        </h1>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <span className="pill">Niveau {ex.niveau}</span>
+          <button className="inline-flex items-center gap-1 text-sm font-semibold text-sky-600 hover:underline" onClick={() => setShowSituation((v) => !v)}>
+            <Briefcase className="h-4 w-4" /> Situation professionnelle
             <ChevronDown className={`h-4 w-4 transition ${showSituation ? "rotate-180" : ""}`} />
           </button>
-        </p>
-        {showSituation && <p className="mt-2 max-w-4xl rounded-xl bg-amber-50 p-3 text-base text-amber-900">{ex.situation}</p>}
+        </div>
+        {showSituation && <p className="mt-3 max-w-4xl text-base">{ex.situation}</p>}
+        <p className="mt-3 text-lg font-semibold text-sky-600">{ex.objectif}</p>
       </div>
 
       {schemaFirst ? (

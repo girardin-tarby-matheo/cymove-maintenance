@@ -136,14 +136,14 @@ export default function LectureSchema() {
       activity={
         <div className="space-y-4 text-base">
           {!finished ? (
-            <>
+            <div className="glass space-y-4 p-5">
               <div className="flex items-center justify-between">
                 <span className="rounded-full bg-sky-100 px-3 py-1 font-semibold text-sky-800">
                   Question {idx + 1} / {QUESTIONS.length} · {q.notion}
                 </span>
-                <span className="text-slate-500">Score : {score}</span>
+                <span className="font-semibold text-white/90">Score : {score}</span>
               </div>
-              <p className="text-xl font-semibold text-slate-900">{q.prompt}</p>
+              <p className="font-display text-2xl font-semibold text-white">{q.prompt}</p>
               {boardHint && !feedback && (
                 <p className="rounded-xl bg-amber-50 p-3 text-amber-900">👉 Clique sur le <strong>schéma constructeur</strong>, pas sur le plateau.</p>
               )}
@@ -161,13 +161,13 @@ export default function LectureSchema() {
               )}
               {feedback?.ok && (
                 <div className="flex items-center gap-3">
-                  <button className="btn-primary" onClick={next}>
+                  <button className="btn" onClick={next}>
                     Question suivante
                   </button>
-                  <span className="text-slate-500">L'élément est aussi mis en évidence sur le plateau.</span>
+                  <span className="text-white/90">L'élément est aussi mis en évidence sur le plateau.</span>
                 </div>
               )}
-            </>
+            </div>
           ) : (
             <div className="space-y-3 rounded-xl bg-green-50 p-4 text-green-900">
               <p className="flex items-center gap-2 text-xl font-bold">

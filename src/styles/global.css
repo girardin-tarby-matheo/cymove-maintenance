@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
-/* Direction artistique CyMoVE / CMQE MobiNum : bleus cyan, gris, Lato + Open Sans. */
+/* Direction artistique CyMoVE : dégradé bleu clair, titres Lexend bleu marine, cartes arrondies. */
 @theme {
-  --color-sky-50: #eaf7fd;
-  --color-sky-100: #d2effb;
-  --color-sky-200: #a6def6;
-  --color-sky-300: #6fcbf0;
-  --color-sky-400: #33b6ea;
-  --color-sky-500: #04a3ed;
-  --color-sky-600: #009fe3;
-  --color-sky-700: #0382be;
-  --color-sky-800: #066a99;
-  --color-sky-900: #0b5778;
-  --font-sans: "Open Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Lato", "Open Sans", sans-serif;
+  --color-sky-50: #eef6fc;
+  --color-sky-100: #dcecf8;
+  --color-sky-200: #b9d9f1;
+  --color-sky-300: #8cc0e8;
+  --color-sky-400: #5aa2dd;
+  --color-sky-500: #3b86d1;
+  --color-sky-600: #2f73c4;
+  --color-sky-700: #285d9f;
+  --color-sky-800: #24497a;
+  --color-sky-900: #1e3a5f;
+  --color-navy: #1b3352;
+  --color-ink: #35546f;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Lexend", "Inter", sans-serif;
 }
 
 html {
@@ -22,13 +24,16 @@ html {
 }
 
 body {
-  color: #444;
+  color: #3f5266;
+  background: linear-gradient(180deg, #f4f9fd 0%, #e4f0fa 35%, #eaf4fc 70%, #f4f9fd 100%);
+  background-attachment: fixed;
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
+  color: var(--color-navy);
 }
 
 @layer components {
@@ -41,8 +46,14 @@ h3 {
   .btn-primary {
     @apply inline-flex items-center gap-2 rounded-full bg-sky-600 px-5 py-2 text-base font-semibold text-white hover:bg-sky-700 disabled:opacity-40;
   }
+  .glass {
+    @apply rounded-2xl border border-white/60 bg-gradient-to-br from-sky-300/80 to-sky-500/80 text-white shadow-lg shadow-sky-900/10 backdrop-blur;
+  }
+  .pill {
+    @apply inline-block rounded-full bg-sky-100 px-3 py-0.5 text-sm font-semibold text-sky-700;
+  }
   .card {
-    @apply rounded-3xl border border-sky-100 bg-white shadow-sm shadow-sky-100;
+    @apply rounded-2xl border border-white bg-white/90 shadow-lg shadow-sky-900/5;
   }
 }
 
