@@ -16,7 +16,7 @@ export const EXERCISES: ExerciseMeta[] = [
     situation:
       "Une cliente signale que l'éclairage de coffre de son véhicule ne s'allume plus. Avant d'intervenir, le technicien doit comprendre comment est organisé un circuit d'éclairage : d'où vient l'énergie, ce qui la consomme et ce qui la commande.",
     objectif:
-      "Réaliser un circuit comprenant un générateur, un consommateur, un interrupteur et les liaisons électriques, puis le faire fonctionner.",
+      "Allume la lampe avec un interrupteur.",
   },
   {
     id: "commande-plus-masse",
@@ -25,7 +25,7 @@ export const EXERCISES: ExerciseMeta[] = [
     short: "Deux montages, deux façons de commander une lampe : identifie-les.",
     situation:
       "Sur un véhicule, certains équipements sont commandés en coupant l'alimentation positive (+), d'autres en coupant la masse (−). Pour diagnostiquer une panne, le technicien doit savoir où se trouve la commande.",
-    objectif: "Identifier, pour chaque montage, si le consommateur est commandé par le + ou par la masse.",
+    objectif: "Trouve si chaque lampe est commandée par le + ou par la masse.",
   },
   {
     id: "lecture-schema",
@@ -35,7 +35,7 @@ export const EXERCISES: ExerciseMeta[] = [
     situation:
       "Un véhicule arrive à l'atelier : les projecteurs antibrouillard ne fonctionnent plus. Le technicien dispose du schéma électrique constructeur. Avant de mesurer, il doit savoir le lire.",
     objectif:
-      "Repérer sur un schéma professionnel les liaisons électriques, consommateurs, protections, repères de fils, connecteurs, numéros de voies et numéros d'éléments.",
+      "Retrouve chaque élément sur le schéma constructeur.",
   },
   {
     id: "parcours-courant",
@@ -45,6 +45,6 @@ export const EXERCISES: ExerciseMeta[] = [
     situation:
       "Les projecteurs antibrouillard du véhicule ne s'allument toujours pas. Pour organiser son diagnostic, le technicien reconstitue le trajet du courant sur le schéma : chaque étape est un point de contrôle possible.",
     objectif:
-      "À l'aide du schéma électrique, reconstituer le parcours du courant électrique en partant du + batterie jusqu'au point de masse.",
+      "Reconstitue le parcours du courant, du + batterie jusqu'à la masse.",
   },
 ];

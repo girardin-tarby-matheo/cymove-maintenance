@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { Eye, EyeOff, RotateCcw, Trash2, Zap, AlertTriangle } from "lucide-react";
+import { Eye, EyeOff, RotateCcw, Trash2, AlertTriangle } from "lucide-react";
 import type { Circuit, Part, PartKind, WireColor } from "../lib/types";
 import { PART_DEFS, WIRE_COLORS } from "../lib/parts";
 import { simulate, termKey } from "../lib/solver";
@@ -44,11 +44,12 @@ type Props = {
   /** Repères du schéma à mettre en évidence. */
   highlight?: string[];
   onPick?: (refs: string[]) => void;
-  wireColor?: WireColor;
-  onWireColorChange?: (c: WireColor) => void;
+  /** Affiche le bouton « Tensions » (mesure aux bornes). */
+  voltmeter?: boolean;
 };
 
-export default function Board({ boardId, preset, editable = false, highlight = [], onPick, wireColor = "rouge", onWireColorChange }: Props) {
+export default function Board({ boardId, preset, editable = false, highlight = [], onPick, voltmeter = false }: Props) {
+  const wireColor: WireColor = "rouge";
   const stored = useBoards((s) => s.boards[boardId]);
   const store = useBoards.getState;
   const circuit = stored ?? preset;
@@ -57,7 +58,7 @@ export default function Board({ boardId, preset, editable = false, highlight = [
   const [drag, setDrag] = useState<Drag | null>(null);
   const [selected, setSelected] = useState<Selection>(null);
   const [showVoltages, setShowVoltages] = useState(false);
-  const [showCurrent, setShowCurrent] = useState(true);
+  const showCurrent = true;
 
   useEffect(() => store().ensureBoard(boardId, preset), [boardId]);
 
@@ -155,45 +156,25 @@ export default function Board({ boardId, preset, editable = false, highlight = [
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-2">
-        <button
-          className={`btn ${showCurrent ? "btn-on" : ""}`}
-          onClick={() => setShowCurrent((v) => !v)}
-          title="Afficher le déplacement du courant"
-        >
-          <Zap className="h-5 w-5" /> Courant
-        </button>
-        <button className={`btn ${showVoltages ? "btn-on" : ""}`} onClick={() => setShowVoltages((v) => !v)} title="Afficher la tension de chaque borne">
-          {showVoltages ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />} Tensions
-        </button>
-        {editable && (
-          <>
-            <label className="ml-2 flex items-center gap-2 text-base text-slate-600">
-              Fil :
-              <select
-                className="rounded-lg border border-slate-300 px-2 py-1"
-                value={wireColor}
-                onChange={(e) => onWireColorChange?.(e.target.value as WireColor)}
-              >
-                {Object.entries(WIRE_COLORS).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v.name} ({v.code})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button className="btn" onClick={deleteSelection} disabled={!selected}>
-              <Trash2 className="h-5 w-5" /> Supprimer
-            </button>
-          </>
+        <h2 className="mr-auto text-lg font-bold text-slate-800">Plateau</h2>
+        {voltmeter && (
+          <button className={`btn ${showVoltages ? "btn-on" : ""}`} onClick={() => setShowVoltages((v) => !v)}>
+            {showVoltages ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />} Tensions
+          </button>
+        )}
+        {editable && selected && (
+          <button className="btn" onClick={deleteSelection}>
+            <Trash2 className="h-5 w-5" /> Supprimer
+          </button>
         )}
         <button
-          className="btn ml-auto"
+          className="btn"
           onClick={() => {
             store().resetBoard(boardId, preset);
             setSelected(null);
           }}
         >
-          <RotateCcw className="h-5 w-5" /> Réinitialiser
+          <RotateCcw className="h-5 w-5" /> Recommencer
         </button>
       </div>
 
@@ -201,8 +182,8 @@ export default function Board({ boardId, preset, editable = false, highlight = [
         <div className="flex items-center gap-2 bg-red-50 px-4 py-2 text-base font-semibold text-red-700">
           <AlertTriangle className="h-5 w-5 shrink-0" />
           {sim.short
-            ? `Court-circuit ! La batterie débite ${Math.round(sim.batteryCurrent)} A : il manque une protection ou un consommateur.`
-            : "Un fusible a fondu (court-circuit). Corrige le câblage puis clique sur le fusible pour le remplacer."}
+            ? "Court-circuit ! Le + est relié au − sans passer par une lampe."
+            : "Le fusible a fondu. Corrige les fils, puis clique sur le fusible pour le changer."}
         </div>
       )}
 
@@ -353,9 +334,6 @@ export default function Board({ boardId, preset, editable = false, highlight = [
             />
           )}
         </svg>
-        <div className="pointer-events-none absolute bottom-2 left-3 rounded-lg bg-white/90 px-3 py-1 text-sm text-slate-600 shadow">
-          Courant débité par la batterie : <strong>{sim.batteryCurrent.toFixed(1)} A</strong>
-        </div>
       </div>
     </div>
   );

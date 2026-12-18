@@ -11,8 +11,8 @@ const ex = EXERCISES[1];
 type Answer = "plus" | "masse";
 const EXPECTED: Record<"A" | "B", Answer> = { A: "plus", B: "masse" };
 const EXPLAIN = {
-  A: "L'interrupteur est placé entre le + et la lampe : il coupe l'alimentation positive. Interrupteur ouvert, les deux bornes de la lampe sont à 0 V.",
-  B: "La lampe est reliée en permanence au + ; l'interrupteur est placé entre la lampe et la masse. Interrupteur ouvert, les deux bornes de la lampe sont à 12 V : c'est la masse qui est commandée.",
+  A: "Oui ! L'interrupteur est avant la lampe, côté + : il coupe le +.",
+  B: "Oui ! L'interrupteur est après la lampe, côté masse : il coupe la masse.",
 };
 
 export default function CommandePlusMasse() {
@@ -33,7 +33,7 @@ export default function CommandePlusMasse() {
   return (
     <ExerciseShell
       ex={ex}
-      board={<Board boardId="ex2" preset={PLUS_MASSE_CIRCUIT} />}
+      board={<Board boardId="ex2" preset={PLUS_MASSE_CIRCUIT} voltmeter />}
       planTitle="Schémas des deux montages"
       plan={
         <div className="space-y-2">
@@ -57,32 +57,26 @@ export default function CommandePlusMasse() {
       }
       activity={
         <div className="space-y-4 text-base">
-          <div>
-            <h3 className="mb-2 text-lg font-bold">Observe</h3>
-            <ol className="list-decimal space-y-1 pl-6 text-slate-700">
-              <li>Clique sur les interrupteurs A et B pour allumer et éteindre les lampes.</li>
-              <li>Active « Tensions » puis ouvre les interrupteurs : quelle tension lis-tu sur les bornes de chaque lampe ?</li>
-              <li>Compare la place de l'interrupteur sur les deux schémas.</li>
-            </ol>
-          </div>
+          <p className="text-lg text-slate-700">
+            Clique sur les interrupteurs. Regarde : l'interrupteur est-il <strong>avant</strong> ou <strong>après</strong> la lampe ?
+          </p>
           <div className="space-y-3">
-            <h3 className="text-lg font-bold">Réponds</h3>
             {(["A", "B"] as const).map((m) => {
               const ok = answers[m] === EXPECTED[m];
               return (
                 <div key={m} className="rounded-xl border border-slate-200 p-3">
-                  <p className="mb-2 font-semibold">Le montage {m} est commandé…</p>
+                  <p className="mb-2 text-lg font-semibold">Montage {m} : commandé…</p>
                   <div className="flex flex-wrap gap-2">
                     {(["plus", "masse"] as const).map((a) => (
                       <button key={a} className={`btn ${answers[m] === a ? "btn-on" : ""}`} onClick={() => choose(m, a)}>
-                        {a === "plus" ? "par le + (alimentation positive)" : "par la masse (−)"}
+                        {a === "plus" ? "par le +" : "par la masse"}
                       </button>
                     ))}
                   </div>
                   {checked && answers[m] && (
                     <p className={`mt-2 flex gap-2 ${ok ? "text-green-700" : "text-red-700"}`}>
                       {ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0" />}
-                      {ok ? EXPLAIN[m] : "Pas tout à fait : regarde où se trouve l'interrupteur par rapport à la lampe."}
+                      {ok ? EXPLAIN[m] : "Non. Regarde où est l'interrupteur par rapport à la lampe."}
                     </p>
                   )}
                 </div>
@@ -94,9 +88,12 @@ export default function CommandePlusMasse() {
           </div>
           {allGood && (
             <div className="rounded-xl bg-green-50 p-4 text-green-900">
-              <strong>À retenir :</strong> on dit qu'un consommateur est <strong>commandé par le +</strong> quand l'organe de
-              commande est placé du côté de l'alimentation, et <strong>commandé par la masse</strong> quand il est placé entre le
-              consommateur et la masse. En diagnostic, la mesure de tension aux bornes du consommateur permet de le savoir.
+              <strong>À retenir :</strong> interrupteur <strong>avant</strong> la lampe = commande par le +. Interrupteur{" "}
+              <strong>après</strong> la lampe = commande par la masse.
+              <span className="mt-1 block text-green-800">
+                Astuce de pro : bouton « Tensions », interrupteur ouvert. Lampe à 0 V → commande par le +. Lampe à 12 V → commande
+                par la masse.
+              </span>
             </div>
           )}
         </div>

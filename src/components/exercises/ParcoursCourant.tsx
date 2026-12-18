@@ -81,14 +81,20 @@ export default function ParcoursCourant() {
       plan={<AntifogSchematic highlight={highlight} />}
       activity={
         <div className="space-y-4 text-base">
-          <div className="rounded-xl bg-slate-50 p-3 text-slate-700">
-            <p className="font-semibold text-slate-900">Consigne</p>
-            <p>Classe les éléments ci-dessous dans l'ordre chronologique de passage du courant, du + batterie vers le − batterie (masse).</p>
-            <p className="mt-1">
-              Pour chaque étape, repère : le numéro de l'élément, la désignation du fusible, la couleur et la voie du connecteur, le
-              numéro et la couleur du fil, les éventuelles épissures, le point de masse.
+          <div className="text-lg text-slate-700">
+            <p>
+              <strong>Range les étiquettes</strong> dans l'ordre où le courant passe, du + batterie à la masse.
             </p>
-            <p className="mt-1 text-slate-500">Glisse les étiquettes (ou utilise les flèches). Clique sur une étiquette pour la localiser.</p>
+            <p className="text-base text-slate-500">Glisse-les ou utilise les flèches. Clique sur une étiquette pour la voir sur le schéma.</p>
+            <details className="mt-1 text-base">
+              <summary className="cursor-pointer font-semibold text-slate-600">Consigne complète</summary>
+              <p className="mt-1">
+                Classez les éléments dans l'ordre chronologique de passage du courant. Pour chaque étape, indiquez : le numéro de
+                l'élément ; la désignation du fusible (si présente) ; la couleur et la voie du connecteur ; le numéro et la couleur du
+                fil ; les éventuelles épissures ; le point de masse. Le cheminement doit être présenté du + batterie vers le −
+                batterie (masse).
+              </p>
+            </details>
           </div>
 
           <ol className="space-y-1.5">
@@ -146,22 +152,20 @@ export default function ParcoursCourant() {
             </button>
             {allGood && (
               <button className="btn" onClick={() => setStep(0)} disabled={step !== null}>
-                <Play className="h-5 w-5" /> Voir le parcours du courant
+                <Play className="h-5 w-5" /> Voir le parcours
               </button>
             )}
           </div>
 
           {result && !allGood && (
             <p className="text-red-700">
-              {result.filter(Boolean).length} / {ANSWER.length} étiquettes bien placées. Suis le trajet sur le schéma à partir du fusible.
+              {result.filter(Boolean).length} / {ANSWER.length} bien placées. Astuce : sur le schéma, pars du fusible et suis le trait.
             </p>
           )}
           {allGood && (
             <div className="rounded-xl bg-green-50 p-4 text-green-900">
-              <strong>Bravo !</strong> Le courant part du + batterie, traverse le fusible F39 de l'élément 1016, sort par la voie S39,
-              emprunte le fil 9P (gris puis blanc après l'épissure E9P-1), alimente les projecteurs 173 par la voie 1, ressort par la
-              voie 3 et rejoint la masse MG par le fil MG noir et l'épissure EMG-1. Chacune de ces étapes est un point de contrôle
-              pour le diagnostic.
+              <strong>Bravo !</strong> Clique sur « Voir le parcours » pour suivre le courant étape par étape. Chaque étape est un
+              point de contrôle pour un diagnostic.
             </div>
           )}
           {step !== null && step < ANSWER.length && (
