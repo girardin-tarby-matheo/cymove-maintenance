@@ -21,8 +21,8 @@ export default function ExerciseShell({ ex, board, boardTop, plan, planTitle, ac
     <div className="mx-auto max-w-[1800px] px-4 py-4">
       <div className="mb-4">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-xl bg-sky-600 px-3 py-1.5 text-lg font-bold text-white">Niveau {ex.niveau}</span>
-          <h1 className="text-2xl font-bold text-slate-900">{ex.title}</h1>
+          <span className="rounded-full bg-sky-600 px-4 py-1.5 text-lg font-bold text-white">Niveau {ex.niveau}</span>
+          <h1 className="text-2xl font-bold text-sky-700">{ex.title}</h1>
           {done && <CheckCircle2 className="h-7 w-7 text-green-600" aria-label="Exercice réussi" />}
         </div>
         <p className="mt-2 text-lg text-slate-700">

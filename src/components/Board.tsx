@@ -187,7 +187,7 @@ export default function Board({ boardId, preset, editable = false, highlight = [
         </div>
       )}
 
-      <div className="relative min-h-0 flex-1 bg-slate-50">
+      <div className="relative min-h-0 flex-1 bg-[#f6fbfe]">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
@@ -200,7 +200,7 @@ export default function Board({ boardId, preset, editable = false, highlight = [
         >
           <defs>
             <pattern id="peg" width={40} height={40} patternUnits="userSpaceOnUse">
-              <circle cx={20} cy={20} r={2} fill="#cbd5e1" />
+              <circle cx={20} cy={20} r={2} fill="#a6def6" />
             </pattern>
             <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation={8} />

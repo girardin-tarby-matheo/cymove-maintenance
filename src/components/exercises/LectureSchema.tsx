@@ -138,7 +138,7 @@ export default function LectureSchema() {
           {!finished ? (
             <>
               <div className="flex items-center justify-between">
-                <span className="rounded-lg bg-slate-100 px-3 py-1 font-semibold text-slate-700">
+                <span className="rounded-full bg-sky-100 px-3 py-1 font-semibold text-sky-800">
                   Question {idx + 1} / {QUESTIONS.length} · {q.notion}
                 </span>
                 <span className="text-slate-500">Score : {score}</span>
