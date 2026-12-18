@@ -65,17 +65,17 @@ export default function App() {
   const View = VIEWS[route];
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-[1800px] items-center gap-4 px-6 py-4 lg:px-8">
+      <header className="mx-auto flex max-w-[1800px] flex-col items-start gap-3 px-6 py-4 lg:px-8">
+        <a href="#/" className="flex items-center gap-2">
+          <Zap className="h-6 w-6 text-sky-600" />
+          <span className="font-display text-xl font-bold text-navy">CyMoVE</span>
+          <span className="text-base text-slate-500">· Atelier électricité</span>
+        </a>
         {View && (
           <a href="#/" className="btn">
             <ArrowLeft className="h-5 w-5" /> Tous les exercices
           </a>
         )}
-        <a href="#/" className={`flex items-center gap-2 ${View ? "ml-auto" : ""}`}>
-          <Zap className="h-6 w-6 text-sky-600" />
-          <span className="font-display text-xl font-bold text-navy">CyMoVE</span>
-          <span className="text-base text-slate-500">· Atelier électricité</span>
-        </a>
       </header>
       {View ? <View /> : <Home />}
     </div>
