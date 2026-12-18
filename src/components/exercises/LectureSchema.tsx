@@ -81,11 +81,13 @@ export default function LectureSchema() {
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState<{ ref: string; ok: boolean } | null>(null);
   const [boardHighlight, setBoardHighlight] = useState<string[]>([]);
+  const [boardHint, setBoardHint] = useState(false);
   const q = QUESTIONS[idx];
   const finished = idx >= QUESTIONS.length;
 
   const pick = (ref: string) => {
     if (finished || feedback?.ok) return;
+    setBoardHint(false);
     const ok = q.accept.includes(ref);
     setFeedback({ ref, ok });
     setBoardHighlight([ref]);
@@ -113,7 +115,15 @@ export default function LectureSchema() {
   return (
     <ExerciseShell
       ex={ex}
-      board={<Board boardId="ex3" preset={ANTIFOG_CIRCUIT} highlight={boardHighlight} />}
+      schemaFirst
+      board={
+        <Board
+          boardId="ex3"
+          preset={ANTIFOG_CIRCUIT}
+          highlight={boardHighlight}
+          onPick={() => !finished && !feedback?.ok && setBoardHint(true)}
+        />
+      }
       planTitle="Schéma constructeur X44 · page 07 — projecteurs antibrouillard"
       plan={
         <AntifogSchematic
@@ -134,6 +144,9 @@ export default function LectureSchema() {
                 <span className="text-slate-500">Score : {score}</span>
               </div>
               <p className="text-xl font-semibold text-slate-900">{q.prompt}</p>
+              {boardHint && !feedback && (
+                <p className="rounded-xl bg-amber-50 p-3 text-amber-900">👉 Clique sur le <strong>schéma constructeur</strong>, pas sur le plateau.</p>
+              )}
               {feedback && (
                 <div className={`flex gap-2 rounded-xl p-3 ${feedback.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
                   {feedback.ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0" />}
