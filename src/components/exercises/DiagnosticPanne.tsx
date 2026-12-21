@@ -181,11 +181,11 @@ export default function DiagnosticPanne() {
       activity={
         tuto ? (
           <div className="space-y-4 text-base">
-            <div className="glass rounded-xl p-4">
-              <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-sky-700">
+            <div className="glass p-5">
+              <p className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.13em] text-white/80">
                 <Gauge className="h-5 w-5" /> Prise en main du multimètre
               </p>
-              <p className="mt-1 text-lg text-navy">
+              <p className="mt-1 text-xl font-bold leading-snug text-white">
                 Avant de chercher des pannes, mesure le circuit <strong>en bon état</strong> : les projecteurs sont allumés.
               </p>
             </div>
@@ -196,7 +196,7 @@ export default function DiagnosticPanne() {
                 return (
                   <li
                     key={step.red}
-                    className={`flex gap-3 rounded-xl border p-3 ${current ? "border-sky-400 bg-sky-50" : done ? "border-green-200 bg-green-50" : "border-slate-200 opacity-60"}`}
+                    className={`flex gap-3 rounded-2xl border p-3 ${current ? "border-sky-400 bg-sky-50" : done ? "border-green-200 bg-green-50" : "border-slate-200 opacity-60"}`}
                   >
                     {done ? (
                       <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-green-600" />
@@ -212,7 +212,7 @@ export default function DiagnosticPanne() {
               })}
             </ol>
             {tutoStep === -1 ? (
-              <div className="space-y-3 rounded-xl bg-green-50 p-4 text-green-900">
+              <div className="callout-success space-y-3">
                 <p>
                   <strong>À retenir :</strong> sur un circuit en bon état, on trouve environ 12 V avant le consommateur et presque 0 V après (quelques dixièmes de volt de chute dans les fils, c'est normal). Pendant
                   le diagnostic, une valeur différente de celle attendue te montre où chercher.
@@ -228,7 +228,7 @@ export default function DiagnosticPanne() {
             )}
           </div>
         ) : finished ? (
-          <div className="space-y-3 rounded-xl bg-green-50 p-4 text-green-900">
+          <div className="callout-success space-y-3">
             <p className="flex items-center gap-2 text-xl font-bold">
               <Trophy className="h-6 w-6" /> Diagnostic terminé : {score} / {CASES.length} pannes trouvées du premier coup
             </p>
@@ -254,10 +254,10 @@ export default function DiagnosticPanne() {
               </div>
             </div>
 
-            <div className="glass rounded-xl p-4">
-              <p className="text-sm font-semibold uppercase tracking-wide text-sky-700">Symptôme client</p>
-              <p className="mt-1 text-xl font-semibold text-navy">{c.symptom}</p>
-              <p className="mt-1 text-sm text-slate-600">Contact mis, commande des antibrouillards actionnée.</p>
+            <div className="glass p-5">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.13em] text-white/80">Symptôme client</p>
+              <p className="mt-1 text-xl font-bold leading-snug text-white">{c.symptom}</p>
+              <p className="mt-1 text-sm text-white/85">Contact mis, commande des antibrouillards actionnée.</p>
             </div>
 
             <ol className="list-decimal space-y-1 pl-6 text-slate-700">
@@ -271,7 +271,7 @@ export default function DiagnosticPanne() {
               {measures.length === 0 ? (
                 <p className="text-sm text-slate-500">Aucune mesure pour l'instant.</p>
               ) : (
-                <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white text-sm">
+                <ul className="divide-y divide-slate-100 rounded-2xl border border-[rgba(157,210,225,0.6)] bg-white text-sm">
                   {measures.map((m) => (
                     <li key={`${m.red}|${m.black}`} className="flex items-center justify-between gap-3 px-3 py-1.5">
                       <span>
@@ -286,7 +286,7 @@ export default function DiagnosticPanne() {
               )}
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-3">
+            <div className="tile">
               <p>
                 Élément en défaut :{" "}
                 <strong className="text-navy">{selected ? itemName(selected) : "clique sur le plateau"}</strong>
@@ -313,7 +313,7 @@ export default function DiagnosticPanne() {
             </div>
 
             {solved && (
-              <div className="space-y-3 rounded-xl bg-green-50 p-4 text-green-900">
+              <div className="callout-success space-y-3">
                 <p className="flex gap-2 font-semibold">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> {c.explain}
                 </p>

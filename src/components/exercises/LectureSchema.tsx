@@ -143,12 +143,12 @@ export default function LectureSchema() {
                 </span>
                 <span className="font-semibold text-white/90">Score : {score}</span>
               </div>
-              <p className="font-display text-2xl font-semibold text-white">{q.prompt}</p>
+              <p className="text-2xl font-bold leading-snug text-white">{q.prompt}</p>
               {boardHint && !feedback && (
-                <p className="rounded-xl bg-amber-50 p-3 text-amber-900">👉 Clique sur le <strong>schéma constructeur</strong>, pas sur le plateau.</p>
+                <p className="rounded-2xl bg-amber-50 p-3 text-amber-900">👉 Clique sur le <strong>schéma constructeur</strong>, pas sur le plateau.</p>
               )}
               {feedback && (
-                <div className={`flex gap-2 rounded-xl p-3 ${feedback.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
+                <div className={`flex gap-2 rounded-2xl p-3 ${feedback.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
                   {feedback.ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0" />}
                   <p>
                     {feedback.ok
@@ -169,7 +169,7 @@ export default function LectureSchema() {
               )}
             </div>
           ) : (
-            <div className="space-y-3 rounded-xl bg-green-50 p-4 text-green-900">
+            <div className="callout-success space-y-3">
               <p className="flex items-center gap-2 text-xl font-bold">
                 <Trophy className="h-6 w-6" /> Terminé : {score} / {QUESTIONS.length} du premier coup
               </p>
@@ -179,7 +179,7 @@ export default function LectureSchema() {
               </button>
             </div>
           )}
-          <details className="rounded-xl border border-slate-200 p-3">
+          <details className="tile">
             <summary className="cursor-pointer font-semibold">Codes couleur des fils</summary>
             <div className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-4">
               {Object.values(WIRE_COLORS).map((c) => (

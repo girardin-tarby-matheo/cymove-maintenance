@@ -29,7 +29,7 @@ export default function Palette({ boardId }: { boardId: string }) {
             onDragStart={(e) => e.dataTransfer.setData("application/x-part", kind)}
             onClick={() => add(kind)}
             title={def.description}
-            className="flex min-w-32 cursor-grab flex-col items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 hover:border-sky-400 hover:bg-sky-50"
+            className="flex min-w-32 cursor-grab flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 hover:border-sky-400 hover:bg-sky-50"
           >
             <svg viewBox={`-6 -6 ${def.width + 12} ${def.height + 12}`} className="h-12 w-20">
               <PartGlyph part={{ id: "p", kind, x: 0, y: 0, closed: false }} brightness={0} short={false} />

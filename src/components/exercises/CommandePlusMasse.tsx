@@ -65,7 +65,7 @@ export default function CommandePlusMasse() {
             {(["A", "B"] as const).map((m) => {
               const ok = answers[m] === EXPECTED[m];
               return (
-                <div key={m} className="rounded-xl border border-slate-200 p-3">
+                <div key={m} className="tile">
                   <p className="mb-2 text-lg font-semibold">Montage {m} : commande…</p>
                   <div className="flex flex-wrap gap-2">
                     {(["plus", "masse"] as const).map((a) => (
@@ -88,7 +88,7 @@ export default function CommandePlusMasse() {
             </button>
           </div>
           {allGood && (
-            <div className="rounded-xl bg-green-50 p-4 text-green-900">
+            <div className="callout-success">
               <strong>À retenir :</strong> commande entre le + et le consommateur = <strong>commande au +</strong>. Commande entre
               le consommateur et la masse = <strong>commande à la masse</strong>.
               <span className="mt-1 block text-green-800">

@@ -35,14 +35,14 @@ function Home() {
   const done = useBoards((s) => s.done);
   return (
     <div className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="font-display text-4xl font-semibold md:text-5xl">Atelier électricité automobile</h1>
-      <p className="mt-4 max-w-2xl text-lg">
+      <h1 className="font-display text-[clamp(40px,5vw,64px)] font-bold leading-[1.1]">Atelier électricité automobile</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed">
         Des situations d'atelier pour apprendre, pas à pas, à construire un circuit, à lire un schéma électrique et à trouver une panne. Commence par
         le niveau 1.
       </p>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {EXERCISES.map((ex) => (
-          <a key={ex.id} href={`#/${ex.id}`} className="card group flex flex-col gap-3 p-7 transition md:odd:last:col-span-2 hover:-translate-y-0.5 hover:shadow-xl">
+          <a key={ex.id} href={`#/${ex.id}`} className="card group flex flex-col gap-3 p-7 transition md:odd:last:col-span-2 hover:-translate-y-0.5 hover:border-sky-300">
             <div className="flex items-center justify-between">
               <span className="pill">Niveau {ex.niveau}</span>
               {done[ex.id] && (
@@ -51,7 +51,7 @@ function Home() {
                 </span>
               )}
             </div>
-            <h2 className="font-display text-2xl font-semibold group-hover:text-sky-700">{ex.title}</h2>
+            <h2 className="text-2xl font-bold group-hover:text-sky-600">{ex.title}</h2>
             <p className="text-lg">{ex.short}</p>
             <span className="mt-auto flex items-center gap-1 pt-2 font-semibold text-sky-600">
               Ouvrir <ArrowRight className="h-5 w-5" />
@@ -71,7 +71,7 @@ export default function App() {
       <header className="mx-auto flex max-w-[1800px] flex-col items-start gap-3 px-6 py-4 lg:px-8">
         <a href="#/" className="flex items-center gap-3">
           <img src="/logos/cymove.png" alt="CyMoVE" className="h-12 w-auto" />
-          <span className="border-l border-sky-200 pl-3 font-display text-lg font-semibold text-navy">Atelier électricité</span>
+          <span className="border-l border-sky-200 pl-3 font-display text-lg font-bold text-navy">Atelier électricité</span>
         </a>
         {View && (
           <a href="#/" className="btn">

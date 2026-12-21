@@ -66,7 +66,7 @@ export default function CircuitSimple() {
             </ul>
           </div>
           {success && (
-            <div className="rounded-xl bg-green-50 p-4 text-green-900">
+            <div className="callout-success">
               <p className="mb-1 flex items-center gap-2 text-lg font-bold">
                 <Lightbulb className="h-5 w-5" /> Bravo, ton circuit fonctionne !
               </p>

@@ -116,7 +116,7 @@ export default function ParcoursCourant() {
       activity={
         <div className="space-y-4 text-base">
           <div className="glass space-y-2 p-5">
-            <p className="font-display text-xl font-semibold text-white">
+            <p className="text-xl font-bold leading-snug text-white">
               {finished
                 ? "Parcours complet, bravo !"
                 : found === 0
@@ -132,7 +132,7 @@ export default function ParcoursCourant() {
           </div>
 
           {message && !finished && (
-            <p className={`flex gap-2 rounded-xl p-3 ${message.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
+            <p className={`flex gap-2 rounded-2xl p-3 ${message.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
               {message.ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0" />}
               {message.text}
               {!message.ok && errors >= 2 && " La bonne zone clignote en jaune."}
@@ -140,10 +140,10 @@ export default function ParcoursCourant() {
           )}
 
           <ol className="space-y-1.5">
-            <li className="rounded-xl bg-red-600 px-3 py-1.5 font-bold text-white">+ Batterie</li>
+            <li className="rounded-2xl bg-red-600 px-3 py-1.5 font-bold text-white">+ Batterie</li>
             {STEPS.map((s, i) =>
               i < found ? (
-                <li key={i} className="rounded-xl border border-green-200 bg-green-50 px-3 py-1.5">
+                <li key={i} className="rounded-2xl border border-green-200 bg-green-50 px-3 py-1.5">
                   <div className="flex items-baseline gap-2">
                     <span className="w-6 shrink-0 font-bold text-green-700">{i + 1}.</span>
                     <span className="font-semibold text-slate-800">{s.label}</span>
@@ -157,16 +157,16 @@ export default function ParcoursCourant() {
                   </div>
                 </li>
               ) : i === found ? (
-                <li key={i} className="rounded-xl border-2 border-dashed border-sky-300 px-3 py-1.5 text-sky-700">
+                <li key={i} className="rounded-2xl border-2 border-dashed border-sky-300 px-3 py-1.5 text-sky-700">
                   <span className="mr-2 font-bold">{i + 1}.</span>À toi : clique sur le schéma…
                 </li>
               ) : null,
             )}
-            {finished && <li className="rounded-xl bg-blue-700 px-3 py-1.5 font-bold text-white">− Batterie (masse)</li>}
+            {finished && <li className="rounded-2xl bg-blue-700 px-3 py-1.5 font-bold text-white">− Batterie (masse)</li>}
           </ol>
 
           {finished && (
-            <div className="space-y-3 rounded-xl bg-green-50 p-4 text-green-900">
+            <div className="callout-success space-y-3">
               <p className="flex items-center gap-2">
                 <Lightbulb className="h-5 w-5 shrink-0" />
                 En diagnostic, chacune de ces étapes est un point de mesure : on suit la tension du + jusqu'à la masse pour trouver
@@ -183,7 +183,7 @@ export default function ParcoursCourant() {
             </div>
           )}
 
-          <details className="rounded-xl border border-slate-200 p-3">
+          <details className="tile">
             <summary className="cursor-pointer font-semibold text-slate-600">Consigne complète</summary>
             <p className="mt-1">
               À l'aide du schéma électrique, reconstituez le parcours du courant électrique en partant du + batterie jusqu'au point

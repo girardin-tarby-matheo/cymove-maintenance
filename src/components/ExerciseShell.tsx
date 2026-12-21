@@ -30,14 +30,14 @@ export default function ExerciseShell({ ex, board, boardTop, plan, planTitle, ac
       <div className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
           <span className="pill">Niveau {ex.niveau}</span>
-          <h1 className="font-display text-3xl font-semibold">{ex.title}</h1>
+          <h1 className="font-display text-3xl font-bold md:text-4xl">{ex.title}</h1>
           {done && <CheckCircle2 className="h-7 w-7 text-green-600" aria-label="Exercice réussi" />}
         </div>
         {showSituation ? (
-          <section className="mt-4 max-w-5xl overflow-hidden rounded-2xl border border-sky-100 bg-white/85 shadow-sm">
-            <div className="flex items-center gap-2 border-b border-sky-100 bg-sky-50/80 px-5 py-2.5">
-              <Briefcase className="h-5 w-5 text-sky-700" />
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-sky-800">Situation professionnelle</h2>
+          <section className="card mt-4 max-w-5xl overflow-hidden">
+            <div className="flex items-center gap-2 border-b border-sky-100 px-5 py-3">
+              <Briefcase className="h-4 w-4 text-sky-500" />
+              <h2 className="eyebrow">Situation professionnelle</h2>
               <button
                 className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-sky-700"
                 onClick={() => setShowSituation(false)}
@@ -47,25 +47,25 @@ export default function ExerciseShell({ ex, board, boardTop, plan, planTitle, ac
             </div>
             <div className="grid gap-5 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-start">
               <figure className="flex gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-600">
                   <speaker.Icon className="h-6 w-6" />
                 </div>
                 <div>
                   <figcaption className="text-sm font-semibold text-slate-500">{speaker.label}</figcaption>
-                  <blockquote className="mt-1 rounded-2xl rounded-tl-sm bg-sky-600 px-4 py-3 text-lg font-medium text-white shadow-sm">
+                  <blockquote className="mt-1 rounded-[20px] rounded-tl-sm bg-[linear-gradient(345.37deg,rgba(255,255,255,0.45)_-38.59%,#107aa5_138.59%)] px-4 py-3 text-lg font-semibold text-white shadow-[0_10px_25px_rgba(11,40,80,0.08)]">
                     « {ex.demande} »
                   </blockquote>
                 </div>
               </figure>
               <div>
-                <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Ce qu'il faut savoir</p>
+                <p className="eyebrow">Ce qu'il faut savoir</p>
                 <p className="mt-1 text-base leading-relaxed">{ex.situation}</p>
               </div>
             </div>
-            <div className="flex items-start gap-3 border-t border-amber-100 bg-amber-50 px-5 py-3">
-              <Target className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <div className="flex items-start gap-3 mx-5 mb-5 rounded-2xl border-l-4 border-sky-500 bg-sky-50 px-5 py-3">
+              <Target className="mt-0.5 h-5 w-5 shrink-0 text-sky-500" />
               <p className="text-lg">
-                <span className="font-semibold text-amber-800">Ta mission : </span>
+                <span className="font-extrabold text-sky-600">Ta mission : </span>
                 <span className="font-semibold text-navy">{ex.objectif}</span>
               </p>
             </div>
