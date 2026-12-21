@@ -301,7 +301,12 @@ export default function Board({ boardId, preset, editable = false, highlight = [
                         className={editable ? "terminal cursor-crosshair" : ""}
                         onPointerDown={(e) => onTermDown(e, key)}
                       />
-                      {t.label && part.kind !== "battery" && (
+                      {t.label && part.kind === "fusebox" && (
+                        <text x={t.x === 0 ? 14 : t.x - 26} y={t.y + 34} textAnchor={t.x === 0 ? "start" : "end"} fontSize={13} fontWeight={700} fill="#0f172a" pointerEvents="none">
+                          {t.label}
+                        </text>
+                      )}
+                      {t.label && part.kind !== "battery" && part.kind !== "fusebox" && (
                         <text x={t.x + (t.x === 0 ? -14 : 14)} y={t.y - 12} textAnchor={t.x === 0 ? "end" : "start"} fontSize={14} fontWeight={700} fill="#0f172a" pointerEvents="none">
                           {part.kind === "foglamps" ? `voie ${t.label}` : t.label}
                         </text>

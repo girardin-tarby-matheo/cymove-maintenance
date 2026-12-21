@@ -11,8 +11,8 @@ const ex = EXERCISES[1];
 type Answer = "plus" | "masse";
 const EXPECTED: Record<"A" | "B", Answer> = { A: "plus", B: "masse" };
 const EXPLAIN = {
-  A: "Oui ! L'interrupteur est avant la lampe, côté + : il coupe le +.",
-  B: "Oui ! L'interrupteur est après la lampe, côté masse : il coupe la masse.",
+  A: "Exact : l'interrupteur est entre le + et la lampe. Ouvert, il coupe l'alimentation : 0 V aux deux bornes de la lampe.",
+  B: "Exact : la lampe est alimentée en permanence, l'interrupteur coupe le retour masse. Ouvert : 12 V aux deux bornes de la lampe.",
 };
 
 export default function CommandePlusMasse() {
@@ -58,25 +58,26 @@ export default function CommandePlusMasse() {
       activity={
         <div className="space-y-4 text-base">
           <p className="text-lg text-slate-700">
-            Clique sur les interrupteurs. Regarde : l'interrupteur est-il <strong>avant</strong> ou <strong>après</strong> la lampe ?
+            Actionne les interrupteurs, puis active <strong>Tensions</strong> et mesure aux bornes de chaque lampe, interrupteur
+            ouvert. L'interrupteur est-il côté <strong>+</strong> ou côté <strong>masse</strong> de la lampe ?
           </p>
           <div className="space-y-3">
             {(["A", "B"] as const).map((m) => {
               const ok = answers[m] === EXPECTED[m];
               return (
                 <div key={m} className="rounded-xl border border-slate-200 p-3">
-                  <p className="mb-2 text-lg font-semibold">Montage {m} : commandé…</p>
+                  <p className="mb-2 text-lg font-semibold">Montage {m} : commande…</p>
                   <div className="flex flex-wrap gap-2">
                     {(["plus", "masse"] as const).map((a) => (
                       <button key={a} className={`btn ${answers[m] === a ? "btn-on" : ""}`} onClick={() => choose(m, a)}>
-                        {a === "plus" ? "par le +" : "par la masse"}
+                        {a === "plus" ? "au +" : "à la masse"}
                       </button>
                     ))}
                   </div>
                   {checked && answers[m] && (
                     <p className={`mt-2 flex gap-2 ${ok ? "text-green-700" : "text-red-700"}`}>
                       {ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0" />}
-                      {ok ? EXPLAIN[m] : "Non. Regarde où est l'interrupteur par rapport à la lampe."}
+                      {ok ? EXPLAIN[m] : "Non. Mesure la tension aux bornes de la lampe, interrupteur ouvert."}
                     </p>
                   )}
                 </div>
@@ -88,11 +89,11 @@ export default function CommandePlusMasse() {
           </div>
           {allGood && (
             <div className="rounded-xl bg-green-50 p-4 text-green-900">
-              <strong>À retenir :</strong> interrupteur <strong>avant</strong> la lampe = commande par le +. Interrupteur{" "}
-              <strong>après</strong> la lampe = commande par la masse.
+              <strong>À retenir :</strong> commande entre le + et le consommateur = <strong>commande au +</strong>. Commande entre
+              le consommateur et la masse = <strong>commande à la masse</strong>.
               <span className="mt-1 block text-green-800">
-                Astuce de pro : bouton « Tensions », interrupteur ouvert. Lampe à 0 V → commande par le +. Lampe à 12 V → commande
-                par la masse.
+                Au multimètre, commande ouverte : 0 V aux bornes du consommateur → commande au + ; 12 V → commande à la masse.
+                Un consommateur commandé à la masse est donc « sous tension » même éteint.
               </span>
             </div>
           )}

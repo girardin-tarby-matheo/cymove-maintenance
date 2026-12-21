@@ -41,7 +41,7 @@ const QUESTIONS: Question[] = [
     notion: "Repère de fil",
     prompt: "Clique sur le repère d'un fil (son numéro et sa couleur).",
     accept: ["rep-9P-GR", "rep-9P-BA", "rep-MG-NO-1", "rep-MG-NO-2"],
-    explain: "« 9P — GR » : 9P est le numéro du fil, GR sa couleur (gris). Le même numéro peut changer de couleur après une épissure.",
+    explain: "« 9P — GR » : 9P est le numéro du fil, GR son code couleur (gris). Après l'épissure E9P-1, le même fil 9P continue en BA (blanc).",
   },
   {
     notion: "Connecteur",

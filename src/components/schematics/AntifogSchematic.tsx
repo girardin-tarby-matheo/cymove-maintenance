@@ -163,6 +163,7 @@ export default function AntifogSchematic({ highlight = [], good = [], bad = [], 
           boxes.map((b, i) => (
             <rect
               key={`hit-${ref}-${i}`}
+              data-ref={ref}
               x={b.x}
               y={b.y}
               width={b.w}

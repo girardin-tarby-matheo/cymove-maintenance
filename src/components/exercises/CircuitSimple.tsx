@@ -50,9 +50,9 @@ export default function CircuitSimple() {
       activity={
         <div className="space-y-4 text-base">
           <ol className="list-decimal space-y-1 pl-6 text-lg text-slate-700">
-            <li>Clique sur une batterie, un interrupteur et une lampe pour les poser.</li>
-            <li>Tire un fil d'un point jaune à un autre.</li>
-            <li>Clique sur l'interrupteur pour allumer.</li>
+            <li>Pose une batterie, un interrupteur et une lampe (clic ou glisser).</li>
+            <li>Tire les fils d'une borne jaune à l'autre. Pour le retour, tu peux utiliser une masse.</li>
+            <li>Clique sur l'interrupteur pour le fermer.</li>
           </ol>
           <div>
             <h3 className="mb-2 text-lg font-bold">Ta progression</h3>
@@ -72,7 +72,11 @@ export default function CircuitSimple() {
               </p>
               <p>
                 <strong>À retenir :</strong> le courant part du <strong>+</strong>, traverse la <strong>lampe</strong> et revient au{" "}
-                <strong>−</strong>. L'interrupteur ouvre ou ferme ce chemin.
+                <strong>−</strong>. L'interrupteur ouvre ou ferme ce chemin. Sur véhicule, le retour se fait par la{" "}
+                <strong>masse</strong> (la caisse), reliée au − batterie : un seul fil suffit jusqu'au consommateur.
+              </p>
+              <p className="mt-2 text-green-800">
+                Pour aller plus loin : ajoute un fusible côté + et relie le + directement à la masse. Que devient le fusible ?
               </p>
             </div>
           )}

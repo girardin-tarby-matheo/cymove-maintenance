@@ -11,40 +11,37 @@ export const EXERCISES: ExerciseMeta[] = [
   {
     id: "circuit-simple",
     niveau: 1,
-    title: "Construire un circuit électrique simple",
-    short: "Générateur, consommateur, interrupteur et liaisons : réalise ton premier circuit.",
+    title: "Câbler un circuit d'éclairage",
+    short: "Batterie, interrupteur, lampe P21W, retour masse : câble ton premier circuit et fais-le fonctionner.",
     situation:
-      "Une cliente signale que l'éclairage de coffre de son véhicule ne s'allume plus. Avant d'intervenir, le technicien doit comprendre comment est organisé un circuit d'éclairage : d'où vient l'énergie, ce qui la consomme et ce qui la commande.",
-    objectif:
-      "Allume la lampe avec un interrupteur.",
+      "Une cliente signale que l'éclairage de coffre de son véhicule ne s'allume plus. Avant de chercher la panne, tu dois savoir comment est câblé ce type de circuit : la source (batterie), la protection (fusible), la commande (interrupteur), le consommateur (lampe) et le retour par la masse.",
+    objectif: "Câble la lampe pour pouvoir l'allumer et l'éteindre avec l'interrupteur.",
   },
   {
     id: "commande-plus-masse",
     niveau: 2,
-    title: "Commande par le + ou par la masse",
-    short: "Deux montages, deux façons de commander une lampe : identifie-les.",
+    title: "Commande au + ou à la masse",
+    short: "Deux montages réels : trouve où se fait la commande, avec l'aide des mesures de tension.",
     situation:
-      "Sur un véhicule, certains équipements sont commandés en coupant l'alimentation positive (+), d'autres en coupant la masse (−). Pour diagnostiquer une panne, le technicien doit savoir où se trouve la commande.",
-    objectif: "Trouve si chaque lampe est commandée par le + ou par la masse.",
+      "Sur véhicule, certains consommateurs sont commandés côté + (l'interrupteur coupe l'alimentation), d'autres côté masse (l'interrupteur coupe le retour). Avant de mesurer, le technicien doit savoir quelle tension il doit trouver aux bornes du consommateur.",
+    objectif: "Pour chaque montage, dis si la lampe est commandée au + ou à la masse.",
   },
   {
     id: "lecture-schema",
     niveau: 3,
-    title: "Lire un schéma électrique automobile",
-    short: "Repère liaisons, consommateurs, fusibles, repères de fils, connecteurs, voies et éléments.",
+    title: "Lire un schéma constructeur",
+    short: "Fusible, consommateur, repères de fils, connecteurs, voies, épissures, masse : repère-les sur un vrai schéma.",
     situation:
-      "Un véhicule arrive à l'atelier : les projecteurs antibrouillard ne fonctionnent plus. Le technicien dispose du schéma électrique constructeur. Avant de mesurer, il doit savoir le lire.",
-    objectif:
-      "Retrouve chaque élément sur le schéma constructeur.",
+      "Un véhicule arrive à l'atelier : les projecteurs antibrouillard ne fonctionnent plus. Tu disposes du schéma constructeur. Avant de sortir le multimètre, tu dois savoir le lire.",
+    objectif: "Repère chaque élément demandé sur le schéma constructeur.",
   },
   {
     id: "parcours-courant",
     niveau: 4,
-    title: "Reconstituer le parcours du courant",
-    short: "Du + batterie jusqu'à la masse : classe les éléments dans l'ordre de passage du courant.",
+    title: "Suivre le parcours du courant",
+    short: "Du + batterie jusqu'à la masse : suis le courant élément par élément sur le schéma.",
     situation:
-      "Les projecteurs antibrouillard du véhicule ne s'allument toujours pas. Pour organiser son diagnostic, le technicien reconstitue le trajet du courant sur le schéma : chaque étape est un point de contrôle possible.",
-    objectif:
-      "Reconstitue le parcours du courant, du + batterie jusqu'à la masse.",
+      "Les projecteurs antibrouillard ne s'allument toujours pas. Pour organiser ton diagnostic, tu reconstitues le trajet du courant sur le schéma : chaque étape est un point de contrôle où tu pourras mesurer.",
+    objectif: "Clique sur le schéma, dans l'ordre, chaque élément traversé par le courant, du + batterie à la masse.",
   },
 ];

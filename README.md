@@ -6,10 +6,10 @@ manipule de vrais éléments (batterie, fusible, interrupteur, lampes, masse, é
 
 ## Exercices (progression)
 
-1. **Construire un circuit simple** : glisser-déposer générateur, consommateur, interrupteur et fils ; vérifications automatiques.
-2. **Commande par le + ou par la masse** : deux montages à manipuler, affichage des tensions, identification.
+1. **Câbler un circuit d'éclairage** : glisser-déposer générateur, consommateur, interrupteur et fils ; vérifications automatiques.
+2. **Commande au + ou à la masse** : deux montages à manipuler, affichage des tensions, identification.
 3. **Lire un schéma automobile** : repérer sur le schéma constructeur (projecteurs antibrouillard X44 07) fusible, consommateur, fils, repères, connecteurs, voies, éléments, épissures, masse.
-4. **Parcours du courant** : classer les éléments du + batterie à la masse, puis animer le trajet sur le schéma et le plateau.
+4. **Parcours du courant** : cliquer sur le schéma, dans l'ordre, chaque élément traversé du + batterie à la masse ; le trajet se colore et la fiche de chaque étape se remplit.
 
 Le plateau simule réellement le circuit (calcul des tensions et courants) : lampes qui s'allument, courant animé,
 fusible qui fond en cas de court-circuit.
@@ -33,3 +33,5 @@ src/
 ```
 
 Stack : Astro + React + Zustand + Tailwind CSS.
+
+Logos : `public/logos/` (CyMoVE et Pôle Véhicule du Futur, fichiers officiels des partenaires).
