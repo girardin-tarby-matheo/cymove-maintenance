@@ -2,6 +2,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { EXERCISES } from "../lib/exercises";
 import { useBoards } from "../store/boardStore";
+import Partners from "./Partners";
 import CircuitSimple from "./exercises/CircuitSimple";
 import CommandePlusMasse from "./exercises/CommandePlusMasse";
 import DiagnosticPanne from "./exercises/DiagnosticPanne";
@@ -79,9 +80,8 @@ export default function App() {
         )}
       </header>
       {View ? <View /> : <Home />}
-      <footer className="mx-auto mt-6 flex max-w-[1800px] flex-wrap items-center gap-6 border-t border-sky-100 px-6 py-6 lg:px-8">
-        <img src="/logos/cymove.png" alt="CyMoVE" className="h-14 w-auto" />
-        <img src="/logos/pole-vehicule-du-futur.png" alt="Pôle Véhicule du Futur" className="h-20 w-auto" />
+      <footer className="mx-auto mt-10 max-w-[1800px] border-t border-sky-100 px-6 pb-10 pt-10 lg:px-8">
+        <Partners />
       </footer>
     </div>
   );

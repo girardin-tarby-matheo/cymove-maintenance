@@ -35,4 +35,4 @@ src/
 
 Stack : Astro + React + Zustand + Tailwind CSS.
 
-Logos : `public/logos/` (CyMoVE et Pôle Véhicule du Futur, fichiers officiels des partenaires).
+Logos : `public/logos/` (CyMoVE dans l'en-tête) et `public/logos/partenaires/` (bandeau défilant des partenaires et institutions en pied de page).

@@ -80,3 +80,18 @@ h3 {
 .terminal:hover {
   fill: #f97316;
 }
+
+/* Bandeau des partenaires : défilement continu (deux rangées identiques). */
+@keyframes partners-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+.partners-track {
+  animation: partners-scroll 30s linear infinite;
+  /* Calque GPU dédié : évite que les logos clignotent pendant le défilement. */
+  will-change: transform;
+  backface-visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .partners-track { animation: none; }
+}
