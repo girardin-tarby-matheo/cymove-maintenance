@@ -67,7 +67,7 @@ export default function App() {
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-[1800px] flex-col items-start gap-3 px-6 py-4 lg:px-8">
         <a href="#/" className="flex items-center gap-3">
-          <img src="/logos/cymove.png" alt="CyMoVE" className="h-12 w-auto mix-blend-multiply" />
+          <img src="/logos/cymove.png" alt="CyMoVE" className="h-12 w-auto" />
           <span className="border-l border-sky-200 pl-3 font-display text-lg font-semibold text-navy">Atelier électricité</span>
         </a>
         {View && (
@@ -78,8 +78,8 @@ export default function App() {
       </header>
       {View ? <View /> : <Home />}
       <footer className="mx-auto mt-6 flex max-w-[1800px] flex-wrap items-center gap-6 border-t border-sky-100 px-6 py-6 text-sm text-slate-500 lg:px-8">
-        <img src="/logos/cymove.png" alt="CyMoVE" className="h-14 w-auto mix-blend-multiply" />
-        <img src="/logos/pole-vehicule-du-futur.svg" alt="Pôle Véhicule du Futur" className="h-16 w-auto" />
+        <img src="/logos/cymove.png" alt="CyMoVE" className="h-14 w-auto" />
+        <img src="/logos/pole-vehicule-du-futur.png" alt="Pôle Véhicule du Futur" className="h-20 w-auto" />
         <p className="ml-auto">Projet CyMoVE · Bac Pro Maintenance des véhicules</p>
       </footer>
     </div>
