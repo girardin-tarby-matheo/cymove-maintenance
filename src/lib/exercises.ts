@@ -21,9 +21,9 @@ export const EXERCISES: ExerciseMeta[] = [
     id: "commande-plus-masse",
     niveau: 2,
     title: "Commande au + ou à la masse",
-    short: "Deux montages réels : trouve où se fait la commande, avec l'aide des mesures de tension.",
+    short: "Deux montages réels : trouve si l'interrupteur commande la lampe côté + ou côté masse.",
     situation:
-      "Sur véhicule, certains consommateurs sont commandés côté + (l'interrupteur coupe l'alimentation), d'autres côté masse (l'interrupteur coupe le retour). Avant de mesurer, le technicien doit savoir quelle tension il doit trouver aux bornes du consommateur.",
+      "Sur véhicule, certains consommateurs sont commandés côté + (l'interrupteur coupe l'alimentation), d'autres côté masse (l'interrupteur coupe le retour). Savoir reconnaître les deux montages est indispensable avant tout diagnostic.",
     objectif: "Pour chaque montage, dis si la lampe est commandée au + ou à la masse.",
   },
   {

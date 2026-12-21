@@ -11,8 +11,8 @@ const ex = EXERCISES[1];
 type Answer = "plus" | "masse";
 const EXPECTED: Record<"A" | "B", Answer> = { A: "plus", B: "masse" };
 const EXPLAIN = {
-  A: "Exact : l'interrupteur est entre le + et la lampe. Ouvert, il coupe l'alimentation : 0 V aux deux bornes de la lampe.",
-  B: "Exact : la lampe est alimentée en permanence, l'interrupteur coupe le retour masse. Ouvert : 12 V aux deux bornes de la lampe.",
+  A: "Exact : l'interrupteur est entre le + et la lampe. Ouvert, il coupe l'alimentation de la lampe.",
+  B: "Exact : la lampe est alimentée en permanence, l'interrupteur coupe son retour à la masse.",
 };
 
 export default function CommandePlusMasse() {
@@ -33,7 +33,7 @@ export default function CommandePlusMasse() {
   return (
     <ExerciseShell
       ex={ex}
-      board={<Board boardId="ex2" preset={PLUS_MASSE_CIRCUIT} multimeter />}
+      board={<Board boardId="ex2" preset={PLUS_MASSE_CIRCUIT} />}
       planTitle="Schémas des deux montages"
       plan={
         <div className="space-y-2">
@@ -58,14 +58,9 @@ export default function CommandePlusMasse() {
       activity={
         <div className="space-y-4 text-base">
           <p className="text-lg text-slate-700">
-            Interrupteurs <strong>ouverts</strong>, prends le multimètre : pointe noire <strong>à la masse</strong>, pointe rouge sur
-            chaque borne de la lampe. L'interrupteur est-il côté <strong>+</strong> ou côté <strong>masse</strong> de la lampe ?
+            Actionne les interrupteurs et regarde le schéma : dans chaque montage, l'interrupteur est-il placé côté{" "}
+            <strong>+</strong> (entre le fusible et la lampe) ou côté <strong>masse</strong> (entre la lampe et la masse) ?
           </p>
-          <ol className="list-decimal space-y-1 pl-6 text-base text-slate-600">
-            <li>Clique sur « Noire à la masse ».</li>
-            <li>Clique sur une borne jaune de la lampe A, puis de la lampe B : lis l'afficheur.</li>
-            <li>Ferme un interrupteur et mesure à nouveau pour comparer.</li>
-          </ol>
           <div className="space-y-3">
             {(["A", "B"] as const).map((m) => {
               const ok = answers[m] === EXPECTED[m];
@@ -82,7 +77,7 @@ export default function CommandePlusMasse() {
                   {checked && answers[m] && (
                     <p className={`mt-2 flex gap-2 ${ok ? "text-green-700" : "text-red-700"}`}>
                       {ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0" />}
-                      {ok ? EXPLAIN[m] : "Non. Interrupteur ouvert, mesure la tension entre une borne de la lampe et la masse : 0 V ou 12 V ?"}
+                      {ok ? EXPLAIN[m] : "Non. Suis le trajet du courant sur le schéma : l'interrupteur vient-il avant ou après la lampe ?"}
                     </p>
                   )}
                 </div>
@@ -97,8 +92,7 @@ export default function CommandePlusMasse() {
               <strong>À retenir :</strong> commande entre le + et le consommateur = <strong>commande au +</strong>. Commande entre
               le consommateur et la masse = <strong>commande à la masse</strong>.
               <span className="mt-1 block text-green-800">
-                Au multimètre, commande ouverte : 0 V aux bornes du consommateur → commande au + ; 12 V → commande à la masse.
-                Un consommateur commandé à la masse est donc « sous tension » même éteint.
+                Une lampe commandée à la masse reste reliée au + même éteinte : on le vérifiera au multimètre au niveau 5.
               </span>
             </div>
           )}

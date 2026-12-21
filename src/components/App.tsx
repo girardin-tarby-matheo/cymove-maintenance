@@ -41,7 +41,7 @@ function Home() {
       </p>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {EXERCISES.map((ex) => (
-          <a key={ex.id} href={`#/${ex.id}`} className="card group flex flex-col gap-3 p-7 transition hover:-translate-y-0.5 hover:shadow-xl">
+          <a key={ex.id} href={`#/${ex.id}`} className="card group flex flex-col gap-3 p-7 transition md:odd:last:col-span-2 hover:-translate-y-0.5 hover:shadow-xl">
             <div className="flex items-center justify-between">
               <span className="pill">Niveau {ex.niveau}</span>
               {done[ex.id] && (

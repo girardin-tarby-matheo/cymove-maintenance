@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, Lightbulb, RotateCcw, Trophy, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, Gauge, Lightbulb, RotateCcw, Trophy, XCircle } from "lucide-react";
 import { EXERCISES } from "../../lib/exercises";
 import { WIRE_COLORS } from "../../lib/parts";
 import { ANTIFOG_CIRCUIT } from "../../lib/presets";
@@ -72,6 +72,25 @@ const CASES: Case[] = [
   },
 ];
 
+/** Prise en main du multimètre, sur le circuit en bon état. */
+const TUTO = [
+  {
+    text: "Clique sur « Noire à la masse », puis pose la pointe rouge sur +BAT (entrée du boîtier 1016).",
+    red: "b1016:in",
+    learn: "Environ 12 V : c'est le + permanent fourni par la batterie.",
+  },
+  {
+    text: "Déplace la pointe rouge sur la voie 1 de l'élément 173 (projecteurs).",
+    red: "e173:v1",
+    learn: "Environ 12 V : le + arrive bien jusqu'au consommateur.",
+  },
+  {
+    text: "Déplace la pointe rouge sur la voie 3 de l'élément 173.",
+    red: "e173:v3",
+    learn: "Presque 0 V : après le consommateur, on est côté masse.",
+  },
+];
+
 function circuitFor(c: Case): Circuit {
   return {
     ...ANTIFOG_CIRCUIT,
@@ -89,7 +108,7 @@ function itemName(id: string) {
 }
 
 export default function DiagnosticPanne() {
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(-1);
   const [selected, setSelected] = useState<string | null>(null);
   const [measures, setMeasures] = useState<Measure[]>([]);
   const [errors, setErrors] = useState(0);
@@ -98,10 +117,14 @@ export default function DiagnosticPanne() {
   const [needMeasure, setNeedMeasure] = useState(false);
   const [wrong, setWrong] = useState<string | null>(null);
   const finished = idx >= CASES.length;
-  const c = CASES[Math.min(idx, CASES.length - 1)];
+  const tuto = idx < 0;
+  const c = CASES[Math.max(0, Math.min(idx, CASES.length - 1))];
+  const circuit = tuto ? ANTIFOG_CIRCUIT : circuitFor(c);
+  const tutoDone = TUTO.map((step) => measures.some((m) => m.red === step.red && m.black === "GND"));
+  const tutoStep = tutoDone.findIndex((d) => !d);
 
   useEffect(() => {
-    useBoards.getState().resetBoard(BOARD_ID, circuitFor(c));
+    useBoards.getState().resetBoard(BOARD_ID, circuit);
     setSelected(null);
     setMeasures([]);
     setErrors(0);
@@ -137,8 +160,6 @@ export default function DiagnosticPanne() {
     setIdx(0);
   };
 
-  const circuit = circuitFor(c);
-
   return (
     <ExerciseShell
       ex={ex}
@@ -158,7 +179,55 @@ export default function DiagnosticPanne() {
       planTitle="Schéma constructeur (X44 07)"
       plan={<AntifogSchematic />}
       activity={
-        finished ? (
+        tuto ? (
+          <div className="space-y-4 text-base">
+            <div className="glass rounded-xl p-4">
+              <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-sky-700">
+                <Gauge className="h-5 w-5" /> Prise en main du multimètre
+              </p>
+              <p className="mt-1 text-lg text-navy">
+                Avant de chercher des pannes, mesure le circuit <strong>en bon état</strong> : les projecteurs sont allumés.
+              </p>
+            </div>
+            <ol className="space-y-3">
+              {TUTO.map((step, i) => {
+                const done = tutoDone[i];
+                const current = i === tutoStep;
+                return (
+                  <li
+                    key={step.red}
+                    className={`flex gap-3 rounded-xl border p-3 ${current ? "border-sky-400 bg-sky-50" : done ? "border-green-200 bg-green-50" : "border-slate-200 opacity-60"}`}
+                  >
+                    {done ? (
+                      <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-green-600" />
+                    ) : (
+                      <Circle className="mt-0.5 h-6 w-6 shrink-0 text-slate-400" />
+                    )}
+                    <div>
+                      <p className={current ? "font-semibold text-navy" : ""}>{step.text}</p>
+                      {done && <p className="mt-1 font-semibold text-green-800">{step.learn}</p>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {tutoStep === -1 ? (
+              <div className="space-y-3 rounded-xl bg-green-50 p-4 text-green-900">
+                <p>
+                  <strong>À retenir :</strong> sur un circuit en bon état, on trouve environ 12 V avant le consommateur et presque 0 V après (quelques dixièmes de volt de chute dans les fils, c'est normal). Pendant
+                  le diagnostic, une valeur différente de celle attendue te montre où chercher.
+                </p>
+                <button className="btn-primary" onClick={() => setIdx(0)}>
+                  Commencer le diagnostic <ArrowRight className="h-5 w-5" />
+                </button>
+              </div>
+            ) : (
+              <button className="text-sm font-semibold text-slate-500 underline hover:text-sky-700" onClick={() => setIdx(0)}>
+                Je sais déjà utiliser le multimètre : passer
+              </button>
+            )}
+          </div>
+        ) : finished ? (
           <div className="space-y-3 rounded-xl bg-green-50 p-4 text-green-900">
             <p className="flex items-center gap-2 text-xl font-bold">
               <Trophy className="h-6 w-6" /> Diagnostic terminé : {score} / {CASES.length} pannes trouvées du premier coup
