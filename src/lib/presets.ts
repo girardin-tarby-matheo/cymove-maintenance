@@ -6,7 +6,7 @@ export const EMPTY_CIRCUIT: Circuit = { parts: [], wires: [] };
 export const PLUS_MASSE_CIRCUIT: Circuit = {
   parts: [
     { id: "bat", kind: "battery", x: 30, y: 60, label: "Batterie" },
-    { id: "gbat", kind: "ground", x: 60, y: 300, label: "Masse batterie" },
+    { id: "gbat", kind: "ground", x: 210, y: 80, label: "Masse batterie" },
     { id: "fA", kind: "fuse", x: 220, y: 205, label: "Fusible A" },
     { id: "sA", kind: "switch", x: 390, y: 200, label: "Interrupteur A", closed: false },
     { id: "lA", kind: "lamp", x: 590, y: 140, label: "Lampe A" },
