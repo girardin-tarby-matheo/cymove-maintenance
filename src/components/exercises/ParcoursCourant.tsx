@@ -7,7 +7,7 @@ import Board from "../Board";
 import ExerciseShell from "../ExerciseShell";
 import AntifogSchematic from "../schematics/AntifogSchematic";
 
-const ex = EXERCISES[3];
+const ex = EXERCISES.find((e) => e.id === "parcours-courant")!;
 
 type Info = { k: string; v: string };
 type Step = { label: string; accept: string[]; show: string[]; info: Info[] };

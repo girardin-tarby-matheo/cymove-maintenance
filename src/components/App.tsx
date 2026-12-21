@@ -77,10 +77,9 @@ export default function App() {
         )}
       </header>
       {View ? <View /> : <Home />}
-      <footer className="mx-auto mt-6 flex max-w-[1800px] flex-wrap items-center gap-6 border-t border-sky-100 px-6 py-6 text-sm text-slate-500 lg:px-8">
+      <footer className="mx-auto mt-6 flex max-w-[1800px] flex-wrap items-center gap-6 border-t border-sky-100 px-6 py-6 lg:px-8">
         <img src="/logos/cymove.png" alt="CyMoVE" className="h-14 w-auto" />
         <img src="/logos/pole-vehicule-du-futur.png" alt="Pôle Véhicule du Futur" className="h-20 w-auto" />
-        <p className="ml-auto">Projet CyMoVE · Bac Pro Maintenance des véhicules</p>
       </footer>
     </div>
   );

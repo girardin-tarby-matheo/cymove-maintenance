@@ -27,21 +27,21 @@ export const EXERCISES: ExerciseMeta[] = [
     objectif: "Pour chaque montage, dis si la lampe est commandée au + ou à la masse.",
   },
   {
-    id: "lecture-schema",
-    niveau: 3,
-    title: "Lire un schéma constructeur",
-    short: "Fusible, consommateur, repères de fils, connecteurs, voies, épissures, masse : repère-les sur un vrai schéma.",
-    situation:
-      "Un véhicule arrive à l'atelier : les projecteurs antibrouillard ne fonctionnent plus. Tu disposes du schéma constructeur. Avant de sortir le multimètre, tu dois savoir le lire.",
-    objectif: "Repère chaque élément demandé sur le schéma constructeur.",
-  },
-  {
     id: "parcours-courant",
-    niveau: 4,
+    niveau: 3,
     title: "Suivre le parcours du courant",
     short: "Du + batterie jusqu'à la masse : suis le courant élément par élément sur le schéma.",
     situation:
-      "Les projecteurs antibrouillard ne s'allument toujours pas. Pour organiser ton diagnostic, tu reconstitues le trajet du courant sur le schéma : chaque étape est un point de contrôle où tu pourras mesurer.",
+      "Un véhicule arrive à l'atelier : les projecteurs antibrouillard ne fonctionnent plus. Tu disposes du schéma constructeur. Pour organiser ton diagnostic, tu reconstitues le trajet du courant sur le schéma : chaque étape est un point de contrôle où tu pourras mesurer.",
     objectif: "Clique sur le schéma, dans l'ordre, chaque élément traversé par le courant, du + batterie à la masse.",
+  },
+  {
+    id: "lecture-schema",
+    niveau: 4,
+    title: "Lire un schéma constructeur",
+    short: "Fusible, consommateur, repères de fils, connecteurs, voies, épissures, masse : repère-les sur un vrai schéma.",
+    situation:
+      "Les projecteurs antibrouillard ne s'allument toujours pas. Avant de sortir le multimètre, tu dois savoir repérer précisément chaque élément sur le schéma constructeur : fusible, repères de fils, connecteurs, voies, épissures, masse.",
+    objectif: "Repère chaque élément demandé sur le schéma constructeur.",
   },
 ];
