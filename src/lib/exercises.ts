@@ -44,4 +44,13 @@ export const EXERCISES: ExerciseMeta[] = [
       "Les projecteurs antibrouillard ne s'allument toujours pas. Avant de sortir le multimètre, tu dois savoir repérer précisément chaque élément sur le schéma constructeur : fusible, repères de fils, connecteurs, voies, épissures, masse.",
     objectif: "Repère chaque élément demandé sur le schéma constructeur.",
   },
+  {
+    id: "diagnostic-panne",
+    niveau: 5,
+    title: "Trouver la panne",
+    short: "Au multimètre, localise la panne sur le circuit des antibrouillards : fusible, fil coupé, mauvaise masse…",
+    situation:
+      "Un client se plaint de ses projecteurs antibrouillard. Comme à l'atelier, tu ne changes pas les pièces au hasard : tu mesures, tu raisonnes avec le schéma, puis tu désignes l'élément en défaut.",
+    objectif: "Mesure au multimètre, puis clique sur l'élément ou le fil en panne et valide ton diagnostic.",
+  },
 ];

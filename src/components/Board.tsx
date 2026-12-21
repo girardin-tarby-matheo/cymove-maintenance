@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { Eye, EyeOff, RotateCcw, Trash2, AlertTriangle } from "lucide-react";
+import { RotateCcw, Trash2, AlertTriangle, X } from "lucide-react";
 import type { Circuit, Part, PartKind, WireColor } from "../lib/types";
 import { PART_DEFS, WIRE_COLORS } from "../lib/parts";
 import { simulate, termKey } from "../lib/solver";
@@ -14,6 +14,26 @@ type Drag =
   | { type: "part"; id: string; ox: number; oy: number; sx: number; sy: number; moved: boolean }
   | { type: "wire"; from: string; x: number; y: number };
 type Selection = { type: "part" | "wire"; id: string } | null;
+/** Position d'une pointe de multimètre : borne "partId:termId" ou "GND" (masse caisse). */
+type Probes = { red?: string; black?: string };
+export type Measure = { red: string; black: string; value: number };
+
+const TERM_NAMES: Record<string, string> = { a: "borne 1", b: "borne 2", c: "borne 3", g: "" };
+
+/** Nom lisible d'un point de mesure (ex. « Lampe A · borne 1 »). */
+export function pointName(circuit: Circuit, key?: string) {
+  if (!key) return "—";
+  if (key === "GND") return "Masse caisse";
+  const [pid, tid] = key.split(":");
+  const p = circuit.parts.find((x) => x.id === pid);
+  if (!p) return "—";
+  const def = PART_DEFS[p.kind];
+  const t = def.terminals.find((x) => x.id === tid);
+  const tname = t?.label ? (p.kind === "foglamps" ? `voie ${t.label}` : t.label) : TERM_NAMES[tid] ?? tid;
+  return [p.label ?? def.name, tname].filter(Boolean).join(" · ");
+}
+
+export const formatVolts = (v: number) => `${Math.abs(v) < 0.005 ? "0,00" : v.toFixed(2).replace(".", ",")} V`;
 
 function termPos(circuit: Circuit, key: string): Pt | null {
   const [pid, tid] = key.split(":");
@@ -44,11 +64,15 @@ type Props = {
   /** Repères du schéma à mettre en évidence. */
   highlight?: string[];
   onPick?: (refs: string[]) => void;
-  /** Affiche le bouton « Tensions » (mesure aux bornes). */
-  voltmeter?: boolean;
+  /** Affiche le multimètre (mesure de tension avec pointes rouge et noire). */
+  multimeter?: boolean;
+  /** Appelé quand on sélectionne un élément ou un fil. */
+  onSelect?: (sel: { type: "part" | "wire"; id: string }) => void;
+  /** Appelé à chaque mesure complète (deux pointes posées). */
+  onMeasure?: (m: Measure) => void;
 };
 
-export default function Board({ boardId, preset, editable = false, highlight = [], onPick, voltmeter = false }: Props) {
+export default function Board({ boardId, preset, editable = false, highlight = [], onPick, multimeter = false, onSelect, onMeasure }: Props) {
   const wireColor: WireColor = "rouge";
   const stored = useBoards((s) => s.boards[boardId]);
   const store = useBoards.getState;
@@ -57,8 +81,24 @@ export default function Board({ boardId, preset, editable = false, highlight = [
   const svgRef = useRef<SVGSVGElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [selected, setSelected] = useState<Selection>(null);
-  const [showVoltages, setShowVoltages] = useState(false);
+  const [probes, setProbes] = useState<Probes>({});
+  const [activeProbe, setActiveProbe] = useState<"red" | "black">("red");
   const showCurrent = true;
+
+  const potential = (key?: string) => (key === "GND" ? 0 : key ? sim.voltages[key] : undefined);
+  const vRed = potential(probes.red);
+  const vBlack = potential(probes.black);
+  const reading = vRed !== undefined && vBlack !== undefined ? vRed - vBlack : undefined;
+
+  useEffect(() => {
+    if (reading !== undefined && probes.red && probes.black) onMeasure?.({ red: probes.red, black: probes.black, value: reading });
+  }, [probes.red, probes.black, reading]);
+
+  const placeProbe = (key: string, which = activeProbe) => {
+    setProbes((p) => ({ ...p, [which]: key }));
+    const other = which === "red" ? "black" : "red";
+    if (!probes[other]) setActiveProbe(other);
+  };
 
   useEffect(() => store().ensureBoard(boardId, preset), [boardId]);
 
@@ -103,6 +143,11 @@ export default function Board({ boardId, preset, editable = false, highlight = [
   };
 
   const onTermDown = (e: RPointerEvent, key: string) => {
+    if (multimeter) {
+      e.stopPropagation();
+      placeProbe(key);
+      return;
+    }
     if (!editable) return;
     e.stopPropagation();
     const p = toSvg(e);
@@ -135,6 +180,7 @@ export default function Board({ boardId, preset, editable = false, highlight = [
         if (part.kind === "switch") store().toggleSwitch(boardId, part.id);
         if ((part.kind === "fuse" || part.kind === "fusebox") && part.blown) store().replaceFuse(boardId, part.id);
         setSelected({ type: "part", id: part.id });
+        onSelect?.({ type: "part", id: part.id });
         onPick?.(part.refs ?? []);
       }
     }
@@ -157,11 +203,6 @@ export default function Board({ boardId, preset, editable = false, highlight = [
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-2">
         <h2 className="mr-auto text-lg font-bold text-slate-800">Plateau</h2>
-        {voltmeter && (
-          <button className={`btn ${showVoltages ? "btn-on" : ""}`} onClick={() => setShowVoltages((v) => !v)}>
-            {showVoltages ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />} Tensions
-          </button>
-        )}
         {editable && selected && (
           <button className="btn" onClick={deleteSelection}>
             <Trash2 className="h-5 w-5" /> Supprimer
@@ -177,6 +218,50 @@ export default function Board({ boardId, preset, editable = false, highlight = [
           <RotateCcw className="h-5 w-5" /> Recommencer
         </button>
       </div>
+
+      {multimeter && (
+        <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2">
+          <div
+            className="min-w-[8.5rem] rounded-lg border-4 border-slate-700 bg-[#c9d8b6] px-3 py-1 text-right font-mono text-2xl font-bold tabular-nums text-slate-900 shadow-inner"
+            aria-live="polite"
+            aria-label="Affichage du multimètre"
+          >
+            {reading === undefined ? "– – –" : formatVolts(reading)}
+          </div>
+          <div className="flex flex-col gap-1 text-sm">
+            {(["red", "black"] as const).map((w) => (
+              <button
+                key={w}
+                onClick={() => setActiveProbe(w)}
+                className={`flex items-center gap-2 rounded-full border px-3 py-1 text-left ${activeProbe === w ? "border-sky-500 bg-white ring-2 ring-sky-200" : "border-slate-200 bg-white/60"}`}
+              >
+                <span className={`h-3.5 w-3.5 shrink-0 rounded-full ${w === "red" ? "bg-red-600" : "bg-slate-900"}`} />
+                <span className="font-semibold">{w === "red" ? "Rouge (V)" : "Noire (COM)"}</span>
+                <span className="text-slate-600">{pointName(circuit, probes[w])}</span>
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn" onClick={() => placeProbe("GND", "black")}>
+              Noire à la masse
+            </button>
+            {(probes.red || probes.black) && (
+              <button
+                className="btn"
+                onClick={() => {
+                  setProbes({});
+                  setActiveProbe("red");
+                }}
+              >
+                <X className="h-5 w-5" /> Retirer
+              </button>
+            )}
+          </div>
+          <p className="basis-full text-sm text-slate-600">
+            Choisis une pointe, puis clique sur une borne jaune du plateau. Le multimètre affiche la tension entre la pointe rouge et la pointe noire.
+          </p>
+        </div>
+      )}
 
       {(sim.short || blownFuse) && (
         <div className="flex items-center gap-2 bg-red-50 px-4 py-2 text-base font-semibold text-red-700">
@@ -249,6 +334,7 @@ export default function Board({ boardId, preset, editable = false, highlight = [
                   onPointerDown={(e) => {
                     e.stopPropagation();
                     setSelected({ type: "wire", id: w.id });
+                    onSelect?.({ type: "wire", id: w.id });
                     onPick?.(w.refs ?? []);
                   }}
                 />
@@ -287,18 +373,17 @@ export default function Board({ boardId, preset, editable = false, highlight = [
                 )}
                 {def.terminals.map((t) => {
                   const key = termKey(part.id, t.id);
-                  const v = sim.voltages[key];
                   return (
                     <g key={t.id}>
                       <circle
                         data-term={key}
                         cx={t.x}
                         cy={t.y}
-                        r={editable ? 10 : 7}
+                        r={editable || multimeter ? 10 : 7}
                         fill="#fbbf24"
                         stroke="#78350f"
                         strokeWidth={2}
-                        className={editable ? "terminal cursor-crosshair" : ""}
+                        className={multimeter ? "terminal cursor-pointer" : editable ? "terminal cursor-crosshair" : ""}
                         onPointerDown={(e) => onTermDown(e, key)}
                       />
                       {t.label && part.kind === "fusebox" && (
@@ -311,20 +396,32 @@ export default function Board({ boardId, preset, editable = false, highlight = [
                           {part.kind === "foglamps" ? `voie ${t.label}` : t.label}
                         </text>
                       )}
-                      {showVoltages && v !== undefined && (
-                        <g pointerEvents="none">
-                          <rect x={t.x - 26} y={t.y + 12} width={52} height={24} rx={12} fill={v > 6 ? "#dc2626" : v > 0.5 ? "#f59e0b" : "#2563eb"} />
-                          <text x={t.x} y={t.y + 29} textAnchor="middle" fontSize={14} fontWeight={700} fill="white">
-                            {Number(v.toFixed(1))} V
-                          </text>
-                        </g>
-                      )}
                     </g>
                   );
                 })}
               </g>
             );
           })}
+
+          {/* Pointes du multimètre */}
+          {multimeter &&
+            (["black", "red"] as const).map((w) => {
+              const key = probes[w];
+              const pos = key && key !== "GND" ? termPos(circuit, key) : null;
+              if (!pos) return null;
+              const fill = w === "red" ? "#dc2626" : "#0f172a";
+              const dx = w === "red" ? 22 : -22;
+              return (
+                <g key={w} pointerEvents="none">
+                  <line x1={pos.x} y1={pos.y} x2={pos.x + dx} y2={pos.y - 40} stroke={fill} strokeWidth={6} strokeLinecap="round" />
+                  <circle cx={pos.x} cy={pos.y} r={13} fill="none" stroke={fill} strokeWidth={4} />
+                  <rect x={pos.x + dx - 24} y={pos.y - 64} width={48} height={24} rx={12} fill={fill} />
+                  <text x={pos.x + dx} y={pos.y - 47} textAnchor="middle" fontSize={13} fontWeight={700} fill="white">
+                    {w === "red" ? "V" : "COM"}
+                  </text>
+                </g>
+              );
+            })}
 
           {dragFromPos && drag?.type === "wire" && (
             <line

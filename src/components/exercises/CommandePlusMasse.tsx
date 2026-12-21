@@ -33,7 +33,7 @@ export default function CommandePlusMasse() {
   return (
     <ExerciseShell
       ex={ex}
-      board={<Board boardId="ex2" preset={PLUS_MASSE_CIRCUIT} voltmeter />}
+      board={<Board boardId="ex2" preset={PLUS_MASSE_CIRCUIT} multimeter />}
       planTitle="Schémas des deux montages"
       plan={
         <div className="space-y-2">
@@ -58,9 +58,14 @@ export default function CommandePlusMasse() {
       activity={
         <div className="space-y-4 text-base">
           <p className="text-lg text-slate-700">
-            Actionne les interrupteurs, puis active <strong>Tensions</strong> et mesure aux bornes de chaque lampe, interrupteur
-            ouvert. L'interrupteur est-il côté <strong>+</strong> ou côté <strong>masse</strong> de la lampe ?
+            Interrupteurs <strong>ouverts</strong>, prends le multimètre : pointe noire <strong>à la masse</strong>, pointe rouge sur
+            chaque borne de la lampe. L'interrupteur est-il côté <strong>+</strong> ou côté <strong>masse</strong> de la lampe ?
           </p>
+          <ol className="list-decimal space-y-1 pl-6 text-base text-slate-600">
+            <li>Clique sur « Noire à la masse ».</li>
+            <li>Clique sur une borne jaune de la lampe A, puis de la lampe B : lis l'afficheur.</li>
+            <li>Ferme un interrupteur et mesure à nouveau pour comparer.</li>
+          </ol>
           <div className="space-y-3">
             {(["A", "B"] as const).map((m) => {
               const ok = answers[m] === EXPECTED[m];
@@ -77,7 +82,7 @@ export default function CommandePlusMasse() {
                   {checked && answers[m] && (
                     <p className={`mt-2 flex gap-2 ${ok ? "text-green-700" : "text-red-700"}`}>
                       {ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0" />}
-                      {ok ? EXPLAIN[m] : "Non. Mesure la tension aux bornes de la lampe, interrupteur ouvert."}
+                      {ok ? EXPLAIN[m] : "Non. Interrupteur ouvert, mesure la tension entre une borne de la lampe et la masse : 0 V ou 12 V ?"}
                     </p>
                   )}
                 </div>

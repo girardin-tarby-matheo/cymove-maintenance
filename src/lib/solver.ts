@@ -1,4 +1,4 @@
-import type { Circuit } from "./types";
+import type { Circuit, Fault } from "./types";
 import { PART_DEFS } from "./parts";
 
 export const BATTERY_VOLTAGE = 12;
@@ -8,6 +8,15 @@ const R_INTERNAL = 0.02;
 const R_SPLICE = 0.001;
 const LEAK = 1e-6;
 const SHORT_CURRENT = 60;
+/** Résistance parasite d'un mauvais contact (masse oxydée, cosse desserrée…). */
+const R_FAULT = 0.6;
+
+/** Conductance d'un composant selon sa panne éventuelle (null = circuit ouvert). */
+function withFault(g: number, fault?: Fault): number | null {
+  if (fault === "open") return null;
+  if (fault === "resistive") return 1 / (1 / g + R_FAULT);
+  return g;
+}
 
 type Edge = { a: string; b: string; g: number; owner: string };
 
@@ -28,6 +37,10 @@ export const termKey = (partId: string, termId: string) => `${partId}:${termId}`
 
 function buildEdges(circuit: Circuit, blown: Set<string>) {
   const edges: Edge[] = [];
+  const add = (a: string, b: string, g: number, owner: string, fault?: Fault) => {
+    const gf = withFault(g, fault);
+    if (gf !== null) edges.push({ a, b, g: gf, owner });
+  };
   const fixed = new Map<string, number>([["GND", 0]]);
 
   for (const p of circuit.parts) {
@@ -40,29 +53,29 @@ function buildEdges(circuit: Circuit, blown: Set<string>) {
         edges.push({ a: k("neg"), b: "GND", g: 1 / R_CONTACT, owner: `${p.id}#neg` });
         break;
       case "ground":
-        edges.push({ a: k("g"), b: "GND", g: 1 / R_CONTACT, owner: p.id });
+        add(k("g"), "GND", 1 / R_CONTACT, p.id, p.fault);
         break;
       case "switch":
-        if (p.closed) edges.push({ a: k("a"), b: k("b"), g: 1 / R_CONTACT, owner: p.id });
+        if (p.closed) add(k("a"), k("b"), 1 / R_CONTACT, p.id, p.fault);
         break;
       case "fuse":
-        if (!p.blown && !blown.has(p.id)) edges.push({ a: k("a"), b: k("b"), g: 1 / R_CONTACT, owner: p.id });
+        if (!p.blown && !blown.has(p.id)) add(k("a"), k("b"), 1 / R_CONTACT, p.id, p.fault);
         break;
       case "fusebox":
-        if (!p.blown && !blown.has(p.id)) edges.push({ a: k("in"), b: k("out"), g: 1 / R_CONTACT, owner: p.id });
+        if (!p.blown && !blown.has(p.id)) add(k("in"), k("out"), 1 / R_CONTACT, p.id, p.fault);
         break;
       case "lamp":
-        edges.push({ a: k("a"), b: k("b"), g: def.watts! / BATTERY_VOLTAGE ** 2, owner: p.id });
+        add(k("a"), k("b"), def.watts! / BATTERY_VOLTAGE ** 2, p.id, p.fault);
         break;
       case "foglamps":
-        edges.push({ a: k("v1"), b: k("v3"), g: def.watts! / BATTERY_VOLTAGE ** 2, owner: p.id });
+        add(k("v1"), k("v3"), def.watts! / BATTERY_VOLTAGE ** 2, p.id, p.fault);
         break;
       case "splice":
-        for (const t of def.terminals) edges.push({ a: k(t.id), b: `${p.id}#hub`, g: 1 / R_SPLICE, owner: `${p.id}#${t.id}` });
+        for (const t of def.terminals) add(k(t.id), `${p.id}#hub`, 1 / R_SPLICE, `${p.id}#${t.id}`, p.fault);
         break;
     }
   }
-  for (const w of circuit.wires) edges.push({ a: w.from, b: w.to, g: 1 / R_WIRE, owner: w.id });
+  for (const w of circuit.wires) add(w.from, w.to, 1 / R_WIRE, w.id, w.fault);
   return { edges, fixed };
 }
 

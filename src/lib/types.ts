@@ -10,6 +10,9 @@ export type PartKind =
 
 export type WireColor = "rouge" | "noir" | "gris" | "blanc" | "bleu" | "jaune" | "vert" | "marron";
 
+/** Panne cachée : "open" = coupure, "resistive" = mauvais contact (résistance parasite). */
+export type Fault = "open" | "resistive";
+
 export type Terminal = { id: string; x: number; y: number; label?: string };
 
 export type Part = {
@@ -24,6 +27,8 @@ export type Part = {
   blown?: boolean;
   /** Repères du schéma constructeur associés à cet élément. */
   refs?: string[];
+  /** Panne cachée (niveau diagnostic). */
+  fault?: Fault;
 };
 
 export type Wire = {
@@ -35,6 +40,8 @@ export type Wire = {
   /** Numéro de fil (ex. "9P"). */
   code?: string;
   refs?: string[];
+  /** Panne cachée (niveau diagnostic). */
+  fault?: Fault;
 };
 
 export type Annotation = { x: number; y: number; text: string };

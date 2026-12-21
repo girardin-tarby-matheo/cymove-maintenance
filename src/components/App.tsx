@@ -4,6 +4,7 @@ import { EXERCISES } from "../lib/exercises";
 import { useBoards } from "../store/boardStore";
 import CircuitSimple from "./exercises/CircuitSimple";
 import CommandePlusMasse from "./exercises/CommandePlusMasse";
+import DiagnosticPanne from "./exercises/DiagnosticPanne";
 import LectureSchema from "./exercises/LectureSchema";
 import ParcoursCourant from "./exercises/ParcoursCourant";
 
@@ -12,6 +13,7 @@ const VIEWS: Record<string, ComponentType> = {
   "commande-plus-masse": CommandePlusMasse,
   "lecture-schema": LectureSchema,
   "parcours-courant": ParcoursCourant,
+  "diagnostic-panne": DiagnosticPanne,
 };
 
 function useHashRoute() {
@@ -34,7 +36,7 @@ function Home() {
     <div className="mx-auto max-w-5xl px-6 py-12">
       <h1 className="font-display text-4xl font-semibold md:text-5xl">Atelier électricité automobile</h1>
       <p className="mt-4 max-w-2xl text-lg">
-        Des situations d'atelier pour apprendre, pas à pas, à construire un circuit et à lire un schéma électrique. Commence par
+        Des situations d'atelier pour apprendre, pas à pas, à construire un circuit, à lire un schéma électrique et à trouver une panne. Commence par
         le niveau 1.
       </p>
       <div className="mt-10 grid gap-6 md:grid-cols-2">

@@ -173,7 +173,7 @@ export default function LectureSchema() {
               <p className="flex items-center gap-2 text-xl font-bold">
                 <Trophy className="h-6 w-6" /> Terminé : {score} / {QUESTIONS.length} du premier coup
               </p>
-              <p>Tu sais maintenant repérer les principaux éléments d'un schéma constructeur. Tu as terminé tous les niveaux de l'atelier !</p>
+              <p>Tu sais maintenant repérer les principaux éléments d'un schéma constructeur. Passe au niveau 5 pour trouver des pannes au multimètre !</p>
               <button className="btn" onClick={restart}>
                 <RotateCcw className="h-5 w-5" /> Recommencer
               </button>
