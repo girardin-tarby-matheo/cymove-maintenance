@@ -284,14 +284,11 @@ export default function Board({ boardId, preset, editable = false, highlight = [
           onDrop={onDrop}
         >
           <defs>
-            <pattern id="peg" width={40} height={40} patternUnits="userSpaceOnUse">
-              <circle cx={20} cy={20} r={2} fill="#a6def6" />
-            </pattern>
             <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation={8} />
             </filter>
           </defs>
-          <rect width={BOARD_W} height={BOARD_H} fill="url(#peg)" />
+          <rect width={BOARD_W} height={BOARD_H} fill="transparent" />
 
           {circuit.annotations?.map((a) => (
             <text key={a.text} x={a.x} y={a.y} textAnchor="middle" fontSize={22} fontWeight={700} fill="#475569">
