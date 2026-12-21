@@ -3,6 +3,11 @@ export type ExerciseMeta = {
   niveau: number;
   title: string;
   short: string;
+  /** Qui fait la demande (cliente, chef d'atelier…). */
+  qui: "cliente" | "client" | "chef";
+  /** La demande, telle qu'on l'entend à l'atelier. */
+  demande: string;
+  /** Ce que le technicien doit savoir pour y répondre. */
   situation: string;
   objectif: string;
 };
@@ -13,8 +18,10 @@ export const EXERCISES: ExerciseMeta[] = [
     niveau: 1,
     title: "Câbler un circuit d'éclairage",
     short: "Batterie, interrupteur, lampe P21W, retour masse : câble ton premier circuit et fais-le fonctionner.",
+    qui: "cliente",
+    demande: "L'éclairage de mon coffre ne s'allume plus.",
     situation:
-      "Une cliente signale que l'éclairage de coffre de son véhicule ne s'allume plus. Avant de chercher la panne, tu dois savoir comment est câblé ce type de circuit : la source (batterie), la protection (fusible), la commande (interrupteur), le consommateur (lampe) et le retour par la masse.",
+      "Avant de chercher la panne, tu dois savoir comment est câblé ce type de circuit : la source (batterie), la protection (fusible), la commande (interrupteur), le consommateur (lampe) et le retour par la masse.",
     objectif: "Câble la lampe pour pouvoir l'allumer et l'éteindre avec l'interrupteur.",
   },
   {
@@ -22,6 +29,8 @@ export const EXERCISES: ExerciseMeta[] = [
     niveau: 2,
     title: "Commande au + ou à la masse",
     short: "Deux montages réels : trouve si l'interrupteur commande la lampe côté + ou côté masse.",
+    qui: "chef",
+    demande: "Avant de mesurer quoi que ce soit, dis-moi comment ces deux lampes sont commandées.",
     situation:
       "Sur véhicule, certains consommateurs sont commandés côté + (l'interrupteur coupe l'alimentation), d'autres côté masse (l'interrupteur coupe le retour). Savoir reconnaître les deux montages est indispensable avant tout diagnostic.",
     objectif: "Pour chaque montage, dis si la lampe est commandée au + ou à la masse.",
@@ -31,8 +40,10 @@ export const EXERCISES: ExerciseMeta[] = [
     niveau: 3,
     title: "Suivre le parcours du courant",
     short: "Du + batterie jusqu'à la masse : suis le courant élément par élément sur le schéma.",
+    qui: "client",
+    demande: "Mes antibrouillards ne s'allument plus.",
     situation:
-      "Un véhicule arrive à l'atelier : les projecteurs antibrouillard ne fonctionnent plus. Tu disposes du schéma constructeur. Pour organiser ton diagnostic, tu reconstitues le trajet du courant sur le schéma : chaque étape est un point de contrôle où tu pourras mesurer.",
+      "Tu disposes du schéma constructeur. Pour organiser ton diagnostic, tu reconstitues le trajet du courant : chaque étape est un point de contrôle où tu pourras mesurer.",
     objectif: "Clique sur le schéma, dans l'ordre, chaque élément traversé par le courant, du + batterie à la masse.",
   },
   {
@@ -40,8 +51,10 @@ export const EXERCISES: ExerciseMeta[] = [
     niveau: 4,
     title: "Lire un schéma constructeur",
     short: "Fusible, consommateur, repères de fils, connecteurs, voies, épissures, masse : repère-les sur un vrai schéma.",
+    qui: "chef",
+    demande: "Les antibrouillards ne marchent toujours pas. Repère-moi chaque élément sur le schéma avant de sortir le multimètre.",
     situation:
-      "Les projecteurs antibrouillard ne s'allument toujours pas. Avant de sortir le multimètre, tu dois savoir repérer précisément chaque élément sur le schéma constructeur : fusible, repères de fils, connecteurs, voies, épissures, masse.",
+      "Fusible, repères de fils, connecteurs, voies, épissures, masse : tu dois savoir les retrouver précisément sur le schéma constructeur.",
     objectif: "Repère chaque élément demandé sur le schéma constructeur.",
   },
   {
@@ -49,8 +62,10 @@ export const EXERCISES: ExerciseMeta[] = [
     niveau: 5,
     title: "Trouver la panne",
     short: "Au multimètre, localise la panne sur le circuit des antibrouillards : fusible, fil coupé, mauvaise masse…",
+    qui: "client",
+    demande: "Mes antibrouillards ne marchent pas bien, vous pouvez regarder ?",
     situation:
-      "Un client se plaint de ses projecteurs antibrouillard. Comme à l'atelier, tu ne changes pas les pièces au hasard : tu mesures, tu raisonnes avec le schéma, puis tu désignes l'élément en défaut.",
+      "Comme à l'atelier, tu ne changes pas les pièces au hasard : tu mesures, tu raisonnes avec le schéma, puis tu désignes l'élément en défaut.",
     objectif: "Mesure au multimètre, puis clique sur l'élément ou le fil en panne et valide ton diagnostic.",
   },
 ];
