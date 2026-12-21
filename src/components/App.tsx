@@ -69,14 +69,9 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-[1800px] flex-col items-start gap-3 px-6 py-4 lg:px-8">
-        <a href="#/" className="flex items-center gap-3">
+        <a href="#/" className="group flex flex-wrap items-center gap-4">
           <img src="/logos/cymove.png" alt="CyMoVE" className="h-12 w-auto" />
-          <span className="flex flex-col border-l border-sky-200 pl-3 leading-tight">
-            <span className="font-display text-lg font-bold tracking-tight text-navy">
-              Quand le courant <span className="text-brand">ne passe plus</span>
-            </span>
-            <span className="text-sm text-sky-600">Électricité automobile · Bac Pro MV</span>
-          </span>
+          <span className="font-brand text-[23px] font-bold leading-none pt-1 text-navy transition group-hover:text-sky-600">Quand le courant ne passe plus</span>
         </a>
         {View && (
           <a href="#/" className="btn">
