@@ -71,7 +71,7 @@ export default function App() {
       <header className="mx-auto flex max-w-[1800px] flex-col items-start gap-3 px-6 py-4 lg:px-8">
         <a href="#/" className="group flex flex-wrap items-center gap-4">
           <img src="/logos/cymove.png" alt="CyMoVE" className="h-12 w-auto" />
-          <span className="font-brand text-[23px] font-bold leading-none pt-1 text-navy transition group-hover:text-sky-600">Quand le courant ne passe plus</span>
+          <span className="font-brand text-[22px] font-semibold text-navy transition group-hover:text-sky-600">Quand le courant ne passe plus</span>
         </a>
         {View && (
           <a href="#/" className="btn">
