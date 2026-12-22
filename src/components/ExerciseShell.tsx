@@ -1,10 +1,15 @@
-import { useState, type ReactNode } from "react";
-import { Briefcase, CheckCircle2, ChevronDown, ChevronUp, HardHat, Target, UserRound } from "lucide-react";
+import { useContext, type ReactNode } from "react";
+import { HardHat, UserRound } from "lucide-react";
 import type { ExerciseMeta } from "../lib/exercises";
 import { useBoards } from "../store/boardStore";
+import { mention, ratio } from "../lib/score";
+import { ErrorReport, Mention } from "./Score";
+import Consigne, { NextLevel, RetryContext, ZoneBadge, ZoneProvider, type ConsigneData, type Zone } from "./Consigne";
 
 type Props = {
   ex: ExerciseMeta;
+  /** Ce que l'élève doit faire maintenant (bandeau commun à tous les niveaux). */
+  consigne: ConsigneData;
   board: ReactNode;
   boardTop?: ReactNode;
   plan: ReactNode;
@@ -12,6 +17,11 @@ type Props = {
   activity: ReactNode;
   /** Met le schéma en grand à la place du plateau (exercices de lecture). */
   schemaFirst?: boolean;
+  /** Place l'activité (réponses) avant le schéma. */
+  answersFirst?: boolean;
+  /** Appareil affiché à gauche du plateau (multimètre). */
+  tool?: ReactNode;
+  boardBottom?: ReactNode;
 };
 
 const SPEAKER = {
@@ -20,94 +30,141 @@ const SPEAKER = {
   chef: { label: "Ton chef d'atelier", Icon: HardHat },
 };
 
-export default function ExerciseShell({ ex, board, boardTop, plan, planTitle, activity, schemaFirst = false }: Props) {
+export default function ExerciseShell({
+  ex,
+  consigne,
+  board,
+  boardTop,
+  boardBottom,
+  plan,
+  planTitle,
+  activity,
+  tool,
+  schemaFirst = false,
+  answersFirst = false,
+}: Props) {
   const done = useBoards((s) => s.done[ex.id]);
-  // Toujours affichée à l'arrivée sur un exercice.
-  const [showSituation, setShowSituation] = useState(true);
+  const best = useBoards((s) => s.results[ex.id]);
+  const retry = useContext(RetryContext);
+  /** Résultat de la partie en cours si elle est finie, sinon le meilleur enregistré. */
+  const now = consigne.done ? consigne.ratings : undefined;
+  const shown = now ?? best;
   const speaker = SPEAKER[ex.qui];
+  /** Contour de la zone où il faut agir. */
+  const ring = (z: Zone) => (!consigne.done && consigne.where === z ? "outline-4 outline-sky-500" : "");
+  const planCard = (cls: string) => (
+    <section className={`card overflow-hidden ${ring("schema")} ${cls}`}>
+      <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
+        <h2 className="text-lg font-bold text-slate-800">{planTitle}</h2>
+        <ZoneBadge zone="schema" />
+      </div>
+      <div className="p-3">{plan}</div>
+    </section>
+  );
   return (
     <div className="mx-auto max-w-[1800px] px-6 pb-10 pt-2 lg:px-8">
       <div className="mb-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="pill">Niveau {ex.niveau}</span>
-          <h1 className="font-display text-3xl font-bold md:text-4xl">{ex.title}</h1>
-          {done && <CheckCircle2 className="h-7 w-7 text-green-600" aria-label="Exercice réussi" />}
-        </div>
-        {showSituation ? (
-          <section className="card mt-4 max-w-5xl overflow-hidden">
-            <div className="flex items-center gap-2 border-b border-sky-100 px-5 py-3">
-              <Briefcase className="h-4 w-4 text-sky-500" />
-              <h2 className="eyebrow">Situation professionnelle</h2>
-              <button
-                className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-sky-700"
-                onClick={() => setShowSituation(false)}
-              >
-                Masquer <ChevronUp className="h-4 w-4" />
-              </button>
+        <h1 className="font-display text-3xl font-bold md:text-4xl">
+          <span className="text-teal">Niveau {ex.niveau}.</span> {ex.title}
+        </h1>
+        <section className="card mt-4 max-w-5xl">
+          <h2 className="border-b border-line px-5 py-2 text-lg font-bold">Situation professionnelle</h2>
+          {/* La demande, comme un message reçu à l'atelier. */}
+          <figure className="flex items-start gap-3 px-5 pb-2 pt-4">
+            <div className="mt-7 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-100 text-teal">
+              <speaker.Icon className="h-6 w-6" aria-hidden />
             </div>
-            <div className="grid gap-5 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-start">
-              <figure className="flex gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-600">
-                  <speaker.Icon className="h-6 w-6" />
-                </div>
-                <div>
-                  <figcaption className="text-sm font-semibold text-slate-500">{speaker.label}</figcaption>
-                  <blockquote className="mt-1 rounded-[20px] rounded-tl-sm bg-[linear-gradient(345.37deg,rgba(255,255,255,0.45)_-38.59%,#107aa5_138.59%)] px-4 py-3 text-lg font-semibold text-white shadow-[0_10px_25px_rgba(11,40,80,0.08)]">
-                    « {ex.demande} »
-                  </blockquote>
-                </div>
-              </figure>
-              <div>
-                <p className="eyebrow">Ce qu'il faut savoir</p>
-                <p className="mt-1 text-base leading-relaxed">{ex.situation}</p>
-              </div>
+            <div className="min-w-0">
+              <figcaption className="text-base font-semibold">{speaker.label}</figcaption>
+              <blockquote className="mt-1 rounded-[20px] rounded-tl-[4px] bg-teal px-5 py-3 text-xl font-semibold leading-snug text-white">
+                {ex.demande}
+              </blockquote>
             </div>
-            <div className="flex items-start gap-3 mx-5 mb-5 rounded-2xl border-l-4 border-sky-500 bg-sky-50 px-5 py-3">
-              <Target className="mt-0.5 h-5 w-5 shrink-0 text-sky-500" />
-              <p className="text-lg">
-                <span className="font-extrabold text-sky-600">Ta mission : </span>
-                <span className="font-semibold text-navy">{ex.objectif}</span>
-              </p>
+          </figure>
+          <dl className="divide-y divide-line px-5 text-lg [&>div]:grid [&>div]:gap-x-6 [&>div]:py-3 md:[&>div]:grid-cols-[7rem_minmax(0,1fr)] [&_dt]:text-base [&_dt]:leading-7 [&_dt]:font-semibold">
+            <div>
+              <dt>À savoir</dt>
+              <dd className="max-w-[75ch] leading-snug">{ex.situation}</dd>
             </div>
-          </section>
-        ) : (
-          <p className="mt-3 text-lg">
-            <span className="font-semibold text-sky-700">{ex.objectif}</span>{" "}
-            <button
-              className="ml-1 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-sky-700"
-              onClick={() => setShowSituation(true)}
-            >
-              <Briefcase className="h-4 w-4" /> Situation pro
-              <ChevronDown className="h-4 w-4" />
-            </button>
-          </p>
-        )}
+            <div>
+              <dt>Ta mission</dt>
+              <dd className="font-semibold text-navy">{ex.objectif}</dd>
+            </div>
+          </dl>
+        </section>
       </div>
 
-      {schemaFirst ? (
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          {/* Ordre à l'écran étroit : question, schéma, plateau. */}
-          <section className="card p-4 xl:col-start-2 xl:row-start-1">{activity}</section>
-          <section className="card self-start overflow-hidden xl:sticky xl:top-4 xl:col-start-1 xl:row-span-2 xl:row-start-1">
-            <h2 className="border-b border-slate-200 px-4 py-2 text-lg font-bold text-slate-800">{planTitle}</h2>
-            <div className="p-3">{plan}</div>
-          </section>
-          <section className="card flex h-[55vh] min-h-[380px] flex-col overflow-hidden xl:col-start-2 xl:row-start-2">{board}</section>
+      <ZoneProvider value={consigne.done ? undefined : consigne.where}>
+        {/* Toujours visible pendant qu'on travaille sur le plateau ou le schéma. */}
+        <div className="z-20 mb-4 md:sticky md:top-2">
+          <Consigne data={consigne} ex={ex} />
         </div>
-      ) : (
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <section className="card flex h-[78vh] min-h-[520px] flex-col overflow-hidden xl:sticky xl:top-4 xl:self-start">
-            {boardTop}
-            <div className="min-h-0 flex-1">{board}</div>
-          </section>
-          <div className="flex flex-col gap-4">
-            <section className="card overflow-hidden">
-              <h2 className="border-b border-slate-200 px-4 py-2 text-lg font-bold text-slate-800">{planTitle}</h2>
-              <div className="p-3">{plan}</div>
-            </section>
-            <section className="card p-4">{activity}</section>
+
+        {tool ? (
+          <div className="space-y-4">
+            <div className="grid gap-4 lg:grid-cols-[290px_minmax(0,1fr)]">
+              {tool}
+              <section className={`card flex h-[62vh] min-h-[495px] flex-col overflow-hidden ${ring("plateau")}`}>
+                <div className="min-h-0 flex-1">{board}</div>
+                {boardBottom}
+              </section>
+            </div>
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+              <section className="card p-4">{activity}</section>
+              {planCard("")}
+            </div>
           </div>
-        </div>
+        ) : schemaFirst ? (
+          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <div className="flex min-w-0 flex-col gap-4">
+              {planCard("")}
+              <section className="card p-4">{activity}</section>
+            </div>
+            <section className="card flex h-[55vh] min-h-[380px] flex-col overflow-hidden">{board}</section>
+          </div>
+        ) : (
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <section className={`card flex h-[72vh] min-h-[520px] flex-col overflow-hidden xl:self-start ${ring("plateau")}`}>
+              {boardTop}
+              <div className="min-h-0 flex-1">{board}</div>
+            </section>
+            <div className="flex flex-col gap-4">
+              {answersFirst && <section className={`card p-4 ${ring("reponses")}`}>{activity}</section>}
+              {planCard("")}
+              {!answersFirst && <section className="card p-4">{activity}</section>}
+            </div>
+          </div>
+        )}
+      </ZoneProvider>
+
+      {(done || consigne.done) && (
+        <section className="card mt-6 space-y-5 px-6 py-6 md:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+            <div className="min-w-0 flex-1 basis-80">
+              <h2 className="flex flex-wrap items-center gap-3 text-2xl font-bold">
+                Niveau {ex.niveau} réussi {shown && <Mention ratings={shown} />}
+              </h2>
+              {shown && (
+                <p className="mt-2">
+                  {mention(shown).advice}{" "}
+                  {now && best && ratio(best) > ratio(now) && (
+                    <>
+                      Ton meilleur résultat reste : <strong>{mention(best).label}</strong>.
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button className="btn" onClick={retry}>
+                Refaire le niveau
+              </button>
+              <NextLevel ex={ex} />
+            </div>
+          </div>
+          {/* Le nom des étapes donnerait les réponses avant de refaire : seulement à la fin d'une partie. */}
+          {shown && <ErrorReport ratings={shown} names={now && consigne.stepNames} />}
+        </section>
       )}
     </div>
   );

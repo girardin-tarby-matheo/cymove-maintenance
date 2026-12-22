@@ -5,12 +5,14 @@ import {
   useState,
   type PointerEvent as RPointerEvent,
 } from "react";
-import { RotateCcw, Trash2, AlertTriangle, X } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import type { Circuit, Part, PartKind, WireColor } from "../lib/types";
 import { PART_DEFS, WIRE_COLORS } from "../lib/parts";
 import { simulate, termKey } from "../lib/solver";
 import { useBoards } from "../store/boardStore";
 import PartGlyph from "./PartGlyph";
+import { ZoneBadge } from "./Consigne";
+import type { Meter } from "./Multimeter";
 
 export const BOARD_W = 1000;
 export const BOARD_H = 640;
@@ -28,8 +30,6 @@ type Drag =
     }
   | { type: "wire"; from: string; x: number; y: number };
 type Selection = { type: "part" | "wire"; id: string } | null;
-/** Position d'une pointe de multimètre : borne "partId:termId" ou "GND" (masse caisse). */
-type Probes = { red?: string; black?: string };
 export type Measure = { red: string; black: string; value: number };
 
 const TERM_NAMES: Record<string, string> = {
@@ -177,39 +177,59 @@ function routeWires(circuit: Circuit) {
       y1: p.y + def.height - 6,
     };
   });
-  const routes: (Route | null)[] = ends.map((e) =>
-    e ? makeRoute(e.a, e.da, e.b, e.db, 0) : null,
-  );
-  const cost = (i: number, r: Route, bend: number) => {
-    let c = Math.abs(bend) * 0.02;
-    routes.forEach((o, j) => {
-      if (o && j !== i) c += crossings(r, o) * 100;
-    });
-    // Un fil ne doit pas sortir du plateau.
+  /** Longueur, sorties de plateau et passages sur un élément (indépendant des autres fils). */
+  const ownCost = (r: Route) => {
+    let c = 0;
+    for (let k = 1; k < r.poly.length; k++)
+      c += 0.03 * Math.hypot(r.poly[k].x - r.poly[k - 1].x, r.poly[k].y - r.poly[k - 1].y);
     for (const pt of r.poly)
       if (pt.x < 10 || pt.x > BOARD_W - 10 || pt.y < 10 || pt.y > BOARD_H - 10) c += 60;
     for (const pt of r.poly.slice(2, -2))
       for (const bx of boxes)
-        if (pt.x > bx.x0 && pt.x < bx.x1 && pt.y > bx.y0 && pt.y < bx.y1)
-          c += 40;
+        if (pt.x > bx.x0 && pt.x < bx.x1 && pt.y > bx.y0 && pt.y < bx.y1) c += 40;
     return c;
   };
-  for (let pass = 0; pass < 3; pass++) {
-    ends.forEach((e, i) => {
-      if (!e) return;
-      let best = routes[i]!;
-      let bestCost = Infinity;
-      for (const reach of REACHES)
-        for (const bend of BENDS) {
-          const r = makeRoute(e.a, e.da, e.b, e.db, bend, reach);
-          const c = cost(i, r, bend) + (reach === 1 ? 0 : 3);
+  const candidates = ends.map((e) =>
+    e
+      ? REACHES.flatMap((reach) =>
+          BENDS.map((bend) => {
+            const r = makeRoute(e.a, e.da, e.b, e.db, bend, reach);
+            return { r, c: ownCost(r) + Math.abs(bend) * 0.02 + (reach === 1 ? 0 : 3) };
+          }),
+        ).sort((x, y) => x.c - y.c)
+      : null,
+  );
+  const crossCost = (list: (Route | null)[], i: number, r: Route) =>
+    list.reduce((c, o, j) => (o && j !== i ? c + crossings(r, o) * 100 : c), 0);
+
+  // Le résultat dépend de l'ordre des fils : on en essaie plusieurs et on garde le meilleur.
+  const order = ends.map((_, i) => i);
+  let routes: (Route | null)[] = [];
+  let bestTotal = Infinity;
+  for (const seq of [order, [...order].reverse(), [...order.slice(order.length >> 1), ...order.slice(0, order.length >> 1)]]) {
+    const chosen = candidates.map((c) => c?.[0] ?? null);
+    const list = chosen.map((c) => c?.r ?? null);
+    for (let pass = 0; pass < 3; pass++)
+      for (const i of seq) {
+        let bestCost = Infinity;
+        for (const cand of candidates[i] ?? []) {
+          // Candidats triés : les suivants ne peuvent plus faire mieux.
+          if (cand.c >= bestCost) break;
+          const c = cand.c + crossCost(list, i, cand.r);
           if (c < bestCost) {
             bestCost = c;
-            best = r;
+            chosen[i] = cand;
+            list[i] = cand.r;
           }
         }
-      routes[i] = best;
-    });
+      }
+    const crossed = list.reduce((c, r, i) => (r ? c + crossCost(list, i, r) / 2 : c), 0);
+    const total = crossed + chosen.reduce((c, x) => c + (x?.c ?? 0), 0);
+    if (total < bestTotal) {
+      bestTotal = total;
+      routes = list;
+    }
+    if (crossed === 0) break;
   }
   return Object.fromEntries(circuit.wires.map((w, i) => [w.id, routes[i]]));
 }
@@ -227,12 +247,14 @@ type Props = {
   /** Repères du schéma à mettre en évidence. */
   highlight?: string[];
   onPick?: (refs: string[]) => void;
-  /** Affiche le multimètre (mesure de tension avec pointes rouge et noire). */
-  multimeter?: boolean;
+  /** Multimètre branché sur ce plateau : cliquer une borne y pose la pointe active. */
+  meter?: Meter;
+  /** Éléments fixes : on peut les sélectionner, pas les déplacer. */
+  locked?: boolean;
+  /** Borne à faire clignoter pour guider l'élève. */
+  targetTerm?: string;
   /** Appelé quand on sélectionne un élément ou un fil. */
   onSelect?: (sel: { type: "part" | "wire"; id: string }) => void;
-  /** Appelé à chaque mesure complète (deux pointes posées). */
-  onMeasure?: (m: Measure) => void;
 };
 
 export default function Board({
@@ -241,9 +263,10 @@ export default function Board({
   editable = false,
   highlight = [],
   onPick,
-  multimeter = false,
+  meter,
+  locked = false,
+  targetTerm,
   onSelect,
-  onMeasure,
 }: Props) {
   const wireColor: WireColor = "rouge";
   const stored = useBoards((s) => s.boards[boardId]);
@@ -258,29 +281,13 @@ export default function Board({
   const svgRef = useRef<SVGSVGElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [selected, setSelected] = useState<Selection>(null);
-  const [probes, setProbes] = useState<Probes>({});
-  const [activeProbe, setActiveProbe] = useState<"red" | "black">("red");
   const showCurrent = true;
 
-  const potential = (key?: string) =>
-    key === "GND" ? 0 : key ? sim.voltages[key] : undefined;
-  const vRed = potential(probes.red);
-  const vBlack = potential(probes.black);
-  const reading =
-    vRed !== undefined && vBlack !== undefined ? vRed - vBlack : undefined;
-
-  useEffect(() => {
-    if (reading !== undefined && probes.red && probes.black)
-      onMeasure?.({ red: probes.red, black: probes.black, value: reading });
-  }, [probes.red, probes.black, reading]);
-
-  const placeProbe = (key: string, which = activeProbe) => {
-    setProbes((p) => ({ ...p, [which]: key }));
-    const other = which === "red" ? "black" : "red";
-    if (!probes[other]) setActiveProbe(other);
-  };
-
-  useEffect(() => store().ensureBoard(boardId, preset), [boardId]);
+  // Plateau verrouillé : on repart de la disposition prévue, même si elle avait été modifiée avant.
+  useEffect(
+    () => (locked ? store().resetBoard(boardId, preset) : store().ensureBoard(boardId, preset)),
+    [boardId],
+  );
 
   useEffect(() => {
     const fresh = sim.blown.filter(
@@ -354,9 +361,9 @@ export default function Board({
   };
 
   const onTermDown = (e: RPointerEvent, key: string) => {
-    if (multimeter) {
+    if (meter) {
       e.stopPropagation();
-      placeProbe(key);
+      meter.place(key);
       return;
     }
     if (!editable) return;
@@ -370,6 +377,7 @@ export default function Board({
     if (!drag) return;
     const p = toSvg(e);
     if (drag.type === "wire") return setDrag({ ...drag, x: p.x, y: p.y });
+    if (locked) return;
     const moved = drag.moved || Math.hypot(p.x - drag.sx, p.y - drag.sy) > 5;
     if (moved) {
       const def = PART_DEFS[circuit.parts.find((x) => x.id === drag.id)!.kind];
@@ -427,75 +435,28 @@ export default function Board({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-2">
-        <h2 className="mr-auto text-lg font-bold text-slate-800">Plateau</h2>
+      <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
+        <h2 className="text-lg font-bold text-slate-800">Plateau</h2>
+        <span className="mr-auto">
+          <ZoneBadge zone="plateau" />
+        </span>
         {editable && selected && (
           <button className="btn" onClick={deleteSelection}>
-            <Trash2 className="h-5 w-5" /> Supprimer
+            Supprimer
           </button>
         )}
-        <button
-          className="btn"
-          onClick={() => {
-            store().resetBoard(boardId, preset);
-            setSelected(null);
-          }}
-        >
-          <RotateCcw className="h-5 w-5" /> Recommencer
-        </button>
-      </div>
-
-      {multimeter && (
-        <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2">
-          <div
-            className="min-w-[8.5rem] rounded-lg border-4 border-slate-700 bg-[#c9d8b6] px-3 py-1 text-right font-mono text-2xl font-bold tabular-nums text-slate-900 shadow-inner"
-            aria-live="polite"
-            aria-label="Affichage du multimètre"
+        {!locked && (
+          <button
+            className="btn"
+            onClick={() => {
+              store().resetBoard(boardId, preset);
+              setSelected(null);
+            }}
           >
-            {reading === undefined ? "– – –" : formatVolts(reading)}
-          </div>
-          <div className="flex flex-col gap-1 text-sm">
-            {(["red", "black"] as const).map((w) => (
-              <button
-                key={w}
-                onClick={() => setActiveProbe(w)}
-                className={`flex items-center gap-2 rounded-full border px-3 py-1 text-left ${activeProbe === w ? "border-sky-500 bg-white ring-2 ring-sky-200" : "border-slate-200 bg-white/60"}`}
-              >
-                <span
-                  className={`h-3.5 w-3.5 shrink-0 rounded-full ${w === "red" ? "bg-red-600" : "bg-slate-900"}`}
-                />
-                <span className="font-semibold">
-                  {w === "red" ? "Rouge (V)" : "Noire (COM)"}
-                </span>
-                <span className="text-slate-600">
-                  {pointName(circuit, probes[w])}
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button className="btn" onClick={() => placeProbe("GND", "black")}>
-              Noire à la masse
-            </button>
-            {(probes.red || probes.black) && (
-              <button
-                className="btn"
-                onClick={() => {
-                  setProbes({});
-                  setActiveProbe("red");
-                }}
-              >
-                <X className="h-5 w-5" /> Retirer
-              </button>
-            )}
-          </div>
-          <p className="basis-full text-sm text-slate-600">
-            Choisis une pointe, puis clique sur une borne jaune du plateau. Le
-            multimètre affiche la tension entre la pointe rouge et la pointe
-            noire.
-          </p>
-        </div>
-      )}
+            Recommencer
+          </button>
+        )}
+      </div>
 
       {(sim.short || blownFuse) && (
         <div className="flex items-center gap-2 bg-red-50 px-4 py-2 text-base font-semibold text-red-700">
@@ -701,7 +662,9 @@ export default function Board({
                   className={
                     part.kind === "switch" || part.blown
                       ? "cursor-pointer"
-                      : "cursor-grab"
+                      : locked
+                        ? "cursor-pointer"
+                        : "cursor-grab"
                   }
                   onPointerDown={(e) => onPartDown(e, part)}
                 >
@@ -728,6 +691,18 @@ export default function Board({
                   const key = termKey(part.id, t.id);
                   return (
                     <g key={t.id}>
+                      {targetTerm === key && (
+                        <circle
+                          cx={t.x}
+                          cy={t.y}
+                          r={26}
+                          fill="#facc15"
+                          stroke="#b45309"
+                          strokeWidth={4}
+                          className="halo"
+                          pointerEvents="none"
+                        />
+                      )}
                       {focusTerms.has(key) && (
                         <circle
                           cx={t.x}
@@ -757,12 +732,12 @@ export default function Board({
                         data-term={key}
                         cx={t.x}
                         cy={t.y}
-                        r={editable || multimeter ? 10 : 7}
+                        r={editable || meter ? 10 : 7}
                         fill="#fbbf24"
                         stroke="#78350f"
                         strokeWidth={2}
                         className={
-                          multimeter
+                          meter
                             ? "terminal cursor-pointer"
                             : editable
                               ? "terminal cursor-crosshair"
@@ -808,9 +783,9 @@ export default function Board({
           })}
 
           {/* Pointes du multimètre */}
-          {multimeter &&
+          {meter &&
             (["black", "red"] as const).map((w) => {
-              const key = probes[w];
+              const key = meter.probes[w];
               const pos = key && key !== "GND" ? termPos(circuit, key) : null;
               if (!pos) return null;
               const fill = w === "red" ? "#dc2626" : "#0f172a";

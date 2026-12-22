@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, Circle, Gauge, Lightbulb, RotateCcw, Trophy, XCircle } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { CheckCircle2, Circle } from "lucide-react";
 import { EXERCISES } from "../../lib/exercises";
 import { WIRE_COLORS } from "../../lib/parts";
 import { ANTIFOG_CIRCUIT } from "../../lib/presets";
 import type { Circuit, Fault } from "../../lib/types";
+import { rate, type Rating } from "../../lib/score";
 import { useBoards } from "../../store/boardStore";
 import Board, { formatVolts, pointName, type Measure } from "../Board";
+import type { ConsigneData } from "../Consigne";
+import Multimeter, { useMeter } from "../Multimeter";
 import ExerciseShell from "../ExerciseShell";
 import AntifogSchematic from "../schematics/AntifogSchematic";
 
@@ -72,22 +75,35 @@ const CASES: Case[] = [
   },
 ];
 
-/** Prise en main du multimètre, sur le circuit en bon état. */
+/** Entraînement au multimètre, sur le circuit en bon état : un geste par étape. */
 const TUTO = [
   {
-    text: "Clique sur « Noire à la masse », puis pose la pointe rouge sur +BAT (entrée du boîtier 1016).",
+    text: "Pose la pointe noire : clique sur « Noire à la masse ».",
+    detail: "La pointe noire (COM) reste à la masse pendant toutes les mesures.",
+    short: "Pointe noire à la masse",
+    red: null,
+    learn: "La pointe noire est en place. C'est ta référence : 0 V.",
+  },
+  {
+    text: "Pose la pointe rouge sur +BAT, l'entrée du boîtier 1016.",
+    detail: "Clique sur la borne qui clignote en jaune.",
+    short: "Pointe rouge sur +BAT",
     red: "b1016:in",
-    learn: "Environ 12 V : c'est le + permanent fourni par la batterie.",
+    learn: "Environ 12 V : c'est le + fourni par la batterie.",
   },
   {
-    text: "Déplace la pointe rouge sur la voie 1 de l'élément 173 (projecteurs).",
+    text: "Déplace la pointe rouge sur la voie 1 des projecteurs (élément 173).",
+    detail: "Clique sur la borne qui clignote en jaune.",
+    short: "Pointe rouge sur la voie 1",
     red: "e173:v1",
-    learn: "Environ 12 V : le + arrive bien jusqu'au consommateur.",
+    learn: "Environ 12 V : le + arrive bien jusqu'aux projecteurs.",
   },
   {
-    text: "Déplace la pointe rouge sur la voie 3 de l'élément 173.",
+    text: "Déplace la pointe rouge sur la voie 3 des projecteurs.",
+    detail: "Clique sur la borne qui clignote en jaune.",
+    short: "Pointe rouge sur la voie 3",
     red: "e173:v3",
-    learn: "Presque 0 V : après le consommateur, on est côté masse.",
+    learn: "Presque 0 V : après les projecteurs, on est côté masse.",
   },
 ];
 
@@ -107,220 +123,227 @@ function itemName(id: string) {
   return w.code ? `Fil ${w.code} ${WIRE_COLORS[w.color].code}` : "Fil de masse batterie";
 }
 
+/** Nom des étapes notées, pour le bilan des erreurs. */
+const STEP_NAMES = CASES.map((c) => itemName(c.target));
+
 export default function DiagnosticPanne() {
+  /** -1 : entraînement ; 0 à 4 : pannes ; 5 : bilan. */
   const [idx, setIdx] = useState(-1);
+  const [ratings, setRatings] = useState<Rating[]>([]);
+  return (
+    <Stage
+      key={idx}
+      idx={idx}
+      ratings={ratings}
+      onSolved={(errors) => {
+        const r = [...ratings, rate(errors)];
+        setRatings(r);
+        if (r.length === CASES.length) useBoards.getState().finish(ex.id, r);
+      }}
+      onNext={() => setIdx(idx + 1)}
+    />
+  );
+}
+
+type StageProps = { idx: number; ratings: Rating[]; onSolved: (errors: number) => void; onNext: () => void };
+
+function Stage({ idx, ratings, onSolved, onNext }: StageProps) {
+  const tuto = idx < 0;
+  const finished = idx >= CASES.length;
+  const c = CASES[Math.max(0, Math.min(idx, CASES.length - 1))];
+  const circuit = useMemo(() => (tuto || finished ? ANTIFOG_CIRCUIT : circuitFor(c)), [idx]);
+  // Après l'entraînement, la pointe noire est déjà à la masse.
+  const meter = useMeter(circuit, tuto ? {} : { black: "GND" });
   const [selected, setSelected] = useState<string | null>(null);
   const [measures, setMeasures] = useState<Measure[]>([]);
   const [errors, setErrors] = useState(0);
   const [solved, setSolved] = useState(false);
-  const [score, setScore] = useState(0);
   const [needMeasure, setNeedMeasure] = useState(false);
   const [wrong, setWrong] = useState<string | null>(null);
-  const finished = idx >= CASES.length;
-  const tuto = idx < 0;
-  const c = CASES[Math.max(0, Math.min(idx, CASES.length - 1))];
-  const circuit = tuto ? ANTIFOG_CIRCUIT : circuitFor(c);
-  const tutoDone = TUTO.map((step) => measures.some((m) => m.red === step.red && m.black === "GND"));
-  const tutoStep = tutoDone.findIndex((d) => !d);
+  const [step, setStep] = useState(0);
 
+  useEffect(() => useBoards.getState().resetBoard(BOARD_ID, circuit), []);
+
+  const { red, black } = meter.probes;
   useEffect(() => {
-    useBoards.getState().resetBoard(BOARD_ID, circuit);
-    setSelected(null);
-    setMeasures([]);
-    setErrors(0);
-    setSolved(false);
-    setNeedMeasure(false);
-    setWrong(null);
-  }, [idx]);
-
-  const onMeasure = (m: Measure) =>
-    setMeasures((list) => {
-      const rest = list.filter((x) => !(x.red === m.red && x.black === m.black));
-      return [m, ...rest].slice(0, 6);
-    });
+    if (tuto) {
+      const t = TUTO[step];
+      if (t && black === "GND" && (t.red === null || t.red === red)) setStep(step + 1);
+    }
+    if (red && black && meter.reading !== undefined) {
+      const m = { red, black, value: meter.reading };
+      setNeedMeasure(false);
+      setMeasures((list) => [m, ...list.filter((x) => !(x.red === red && x.black === black))].slice(0, 6));
+    }
+  }, [red, black, step]);
 
   const validate = () => {
     if (!selected || solved) return;
     if (measures.length === 0) return setNeedMeasure(true);
-    setNeedMeasure(false);
     if (c.accept.includes(selected)) {
       setSolved(true);
       setWrong(null);
-      if (errors === 0) setScore((s) => s + 1);
-      if (idx === CASES.length - 1) useBoards.getState().markDone(ex.id);
+      onSolved(errors);
     } else {
       setErrors((e) => e + 1);
       setWrong(selected);
     }
   };
 
-  const restart = () => {
-    setScore(0);
-    if (idx === 0) useBoards.getState().resetBoard(BOARD_ID, circuitFor(CASES[0]));
-    setIdx(0);
-  };
+  const tutoOver = tuto && step >= TUTO.length;
+  const t = TUTO[Math.min(step, TUTO.length - 1)];
+
+  let consigne: ConsigneData;
+  if (finished) {
+    consigne = { label: "", done: true, ratings, stepNames: STEP_NAMES, total: CASES.length, prompt: "Bravo, tu as trouvé toutes les pannes !" };
+  } else if (tutoOver) {
+    consigne = {
+      label: "Entraînement terminé",
+      progress: 1,
+      prompt: "Tu sais mesurer une tension. À toi de trouver les pannes !",
+      feedback: { kind: "ok", text: TUTO[TUTO.length - 1].learn },
+      actions: (
+        <button className="btn" onClick={onNext}>
+          Commencer le diagnostic
+        </button>
+      ),
+    };
+  } else if (tuto) {
+    consigne = {
+      label: `Entraînement, étape ${step + 1} / ${TUTO.length}`,
+      progress: step / TUTO.length,
+      where: t.red === null || black !== "GND" ? "multimetre" : "plateau",
+      prompt: black !== "GND" && step > 0 ? TUTO[0].text : t.text,
+      detail: t.detail,
+      feedback: step > 0 ? { kind: "ok", text: TUTO[step - 1].learn } : null,
+      actions: (
+        <button className="text-sm font-semibold border-b border-current text-white" onClick={onNext}>
+          Passer l'entraînement
+        </button>
+      ),
+    };
+  } else {
+    consigne = {
+      label: `Panne ${idx + 1} / ${CASES.length}`,
+      ratings,
+      total: CASES.length,
+      where: solved ? undefined : "plateau",
+      prompt: solved
+        ? "Bien vu, tu as trouvé la panne !"
+        : measures.length === 0
+          ? "Mesure : clique sur une borne jaune pour y poser la pointe rouge."
+          : selected
+            ? `En panne : ${itemName(selected)} ? Valide ton diagnostic sous le plateau.`
+            : "Continue de mesurer, puis clique sur l'élément ou le fil en panne.",
+      detail: (
+        <>
+          <strong>Symptôme :</strong> {c.symptom} Contact mis, commande actionnée.
+        </>
+      ),
+      feedback: solved
+        ? { kind: "ok", rating: ratings.at(-1), text: c.explain }
+        : needMeasure
+          ? { kind: "hint", text: "Fais au moins une mesure avant de conclure : un diagnostic se justifie par une mesure." }
+          : wrong
+            ? {
+                kind: errors >= 2 ? "hint" : "bad",
+                text: `Non, ${itemName(wrong)} est en bon état. ${errors >= 2 ? c.hint : "Continue tes mesures."}`,
+              }
+            : null,
+      actions: solved && (
+        <button className="btn" onClick={onNext}>
+          {idx === CASES.length - 1 ? "Voir le bilan" : "Panne suivante"}
+        </button>
+      ),
+    };
+  }
 
   return (
     <ExerciseShell
       ex={ex}
+      consigne={consigne}
+      tool={<Multimeter meter={meter} circuit={circuit} pulseGround={tuto && !tutoOver && black !== "GND"} />}
       board={
         <Board
-          key={idx}
           boardId={BOARD_ID}
           preset={circuit}
-          multimeter
-          onMeasure={onMeasure}
+          locked
+          meter={meter}
+          targetTerm={tuto && !tutoOver && black === "GND" ? (t.red ?? undefined) : undefined}
           onSelect={(s) => {
             setSelected(s.id);
             setWrong(null);
           }}
         />
       }
+      boardBottom={
+        !tuto &&
+        !finished && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3">
+            <p>
+              Élément en panne : <strong className="text-navy">{selected ? itemName(selected) : "pas encore choisi"}</strong>
+            </p>
+            <button className="btn-primary" onClick={validate} disabled={!selected || solved}>
+              Valider le diagnostic
+            </button>
+          </div>
+        )
+      }
       planTitle="Schéma constructeur (X44 07)"
       plan={<AntifogSchematic />}
       activity={
         tuto ? (
-          <div className="space-y-4 text-base">
-            <div className="glass p-5">
-              <p className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.13em] text-white/80">
-                <Gauge className="h-5 w-5" /> Prise en main du multimètre
-              </p>
-              <p className="mt-1 text-xl font-bold leading-snug text-white">
-                Avant de chercher des pannes, mesure le circuit <strong>en bon état</strong> : les projecteurs sont allumés.
-              </p>
-            </div>
-            <ol className="space-y-3">
-              {TUTO.map((step, i) => {
-                const done = tutoDone[i];
-                const current = i === tutoStep;
-                return (
-                  <li
-                    key={step.red}
-                    className={`flex gap-3 rounded-2xl border p-3 ${current ? "border-sky-400 bg-sky-50" : done ? "border-green-200 bg-green-50" : "border-slate-200 opacity-60"}`}
-                  >
-                    {done ? (
-                      <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-green-600" />
-                    ) : (
-                      <Circle className="mt-0.5 h-6 w-6 shrink-0 text-slate-400" />
-                    )}
-                    <div>
-                      <p className={current ? "font-semibold text-navy" : ""}>{step.text}</p>
-                      {done && <p className="mt-1 font-semibold text-green-800">{step.learn}</p>}
-                    </div>
-                  </li>
-                );
-              })}
+          <div className="space-y-3 text-base">
+            <h2 className="text-lg font-bold">Ton entraînement</h2>
+            <p>Les projecteurs sont allumés : le circuit est en bon état.</p>
+            <ol className="space-y-2">
+              {TUTO.map((s, i) => (
+                <li key={s.short} className="flex gap-2">
+                  {i < step ? (
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" />
+                  ) : (
+                    <Circle className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
+                  )}
+                  <div>
+                    <p className={i === step ? "font-bold text-navy" : ""}>{s.short}</p>
+                    {i < step && <p className="text-green-800">{s.learn}</p>}
+                  </div>
+                </li>
+              ))}
             </ol>
-            {tutoStep === -1 ? (
-              <div className="callout-success space-y-3">
-                <p>
-                  <strong>À retenir :</strong> sur un circuit en bon état, on trouve environ 12 V avant le consommateur et presque 0 V après (quelques dixièmes de volt de chute dans les fils, c'est normal). Pendant
-                  le diagnostic, une valeur différente de celle attendue te montre où chercher.
-                </p>
-                <button className="btn-primary" onClick={() => setIdx(0)}>
-                  Commencer le diagnostic <ArrowRight className="h-5 w-5" />
-                </button>
-              </div>
-            ) : (
-              <button className="text-sm font-semibold text-slate-500 underline hover:text-sky-700" onClick={() => setIdx(0)}>
-                Je sais déjà utiliser le multimètre : passer
-              </button>
+            {tutoOver && (
+              <p className="callout-success">
+                <strong>À retenir :</strong> sur un circuit en bon état, on trouve environ 12 V avant le consommateur et presque 0 V après
+                (quelques dixièmes de volt de chute dans les fils, c'est normal). Pendant le diagnostic, une valeur différente de celle
+                attendue te montre où chercher.
+              </p>
             )}
           </div>
         ) : finished ? (
           <div className="callout-success space-y-3">
-            <p className="flex items-center gap-2 text-xl font-bold">
-              <Trophy className="h-6 w-6" /> Diagnostic terminé : {score} / {CASES.length} pannes trouvées du premier coup
-            </p>
             <p>
               <strong>À retenir :</strong> on mesure de proche en proche, du + vers la masse. 12 V avant un élément et 0 V après :
               l'élément est coupé. Une tension côté masse (au lieu de 0 V) : mauvaise masse.
             </p>
-            <button className="btn" onClick={restart}>
-              <RotateCcw className="h-5 w-5" /> Recommencer
-            </button>
           </div>
         ) : (
-          <div className="space-y-4 text-base">
-            <div>
-              <div className="mb-1 flex justify-between text-sm font-semibold text-slate-600">
-                <span>
-                  Panne {idx + 1} / {CASES.length}
-                </span>
-                <span>Trouvées du premier coup : {score}</span>
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-sky-100">
-                <div className="h-full rounded-full bg-sky-500 transition-all" style={{ width: `${(idx / CASES.length) * 100}%` }} />
-              </div>
-            </div>
-
-            <div className="glass p-5">
-              <p className="text-[12px] font-extrabold uppercase tracking-[0.13em] text-white/80">Symptôme client</p>
-              <p className="mt-1 text-xl font-bold leading-snug text-white">{c.symptom}</p>
-              <p className="mt-1 text-sm text-white/85">Contact mis, commande des antibrouillards actionnée.</p>
-            </div>
-
-            <ol className="list-decimal space-y-1 pl-6 text-slate-700">
-              <li>Mesure les tensions avec le multimètre (pointe noire à la masse, pointe rouge de proche en proche).</li>
-              <li>Clique sur l'élément ou le fil en défaut, sur le plateau.</li>
-              <li>Valide ton diagnostic.</li>
-            </ol>
-
-            <div>
-              <p className="mb-1 font-semibold text-slate-800">Tes mesures</p>
-              {measures.length === 0 ? (
-                <p className="text-sm text-slate-500">Aucune mesure pour l'instant.</p>
-              ) : (
-                <ul className="divide-y divide-slate-100 rounded-2xl border border-[rgba(157,210,225,0.6)] bg-white text-sm">
-                  {measures.map((m) => (
-                    <li key={`${m.red}|${m.black}`} className="flex items-center justify-between gap-3 px-3 py-1.5">
-                      <span>
-                        <span className="font-semibold text-red-700">{pointName(circuit, m.red)}</span>
-                        <span className="text-slate-400"> → </span>
-                        <span className="font-semibold text-slate-800">{pointName(circuit, m.black)}</span>
-                      </span>
-                      <span className="font-mono font-bold tabular-nums">{formatVolts(m.value)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <div className="tile">
-              <p>
-                Élément en défaut :{" "}
-                <strong className="text-navy">{selected ? itemName(selected) : "clique sur le plateau"}</strong>
-              </p>
-              {!solved && (
-                <button className="btn-primary mt-3" onClick={validate} disabled={!selected}>
-                  Valider le diagnostic
-                </button>
-              )}
-              {needMeasure && (
-                <p className="mt-2 text-amber-700">Fais au moins une mesure avant de conclure : un diagnostic se justifie par une mesure.</p>
-              )}
-              {wrong && !solved && (
-                <p className="mt-2 flex gap-2 text-red-700">
-                  <XCircle className="mt-0.5 h-5 w-5 shrink-0" />
-                  Non, {itemName(wrong)} est en bon état. Continue tes mesures.
-                </p>
-              )}
-              {errors >= 2 && !solved && (
-                <p className="mt-2 flex gap-2 text-sky-800">
-                  <Lightbulb className="mt-0.5 h-5 w-5 shrink-0" /> {c.hint}
-                </p>
-              )}
-            </div>
-
-            {solved && (
-              <div className="callout-success space-y-3">
-                <p className="flex gap-2 font-semibold">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> {c.explain}
-                </p>
-                <button className="btn-primary" onClick={() => setIdx((i) => i + 1)}>
-                  {idx === CASES.length - 1 ? "Voir le bilan" : "Panne suivante"} <ArrowRight className="h-5 w-5" />
-                </button>
-              </div>
+          <div className="text-base">
+            <h2 className="mb-2 text-lg font-bold">Tes mesures</h2>
+            {measures.length === 0 ? (
+              <p>Tes mesures s'ajoutent ici pour que tu puisses les comparer.</p>
+            ) : (
+              <ul className="divide-y divide-slate-200">
+                {measures.map((m) => (
+                  <li key={`${m.red}|${m.black}`} className="flex items-center justify-between gap-3 py-1.5">
+                    <span>
+                      <span className="font-semibold text-red-700">{pointName(circuit, m.red)}</span>
+                      <span className="text-slate-500"> → </span>
+                      <span className="font-semibold text-slate-800">{pointName(circuit, m.black)}</span>
+                    </span>
+                    <span className="shrink-0 font-mono font-bold tabular-nums">{formatVolts(m.value)}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
         )

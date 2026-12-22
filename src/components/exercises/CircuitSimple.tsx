@@ -1,12 +1,14 @@
-import { useEffect, useMemo } from "react";
-import { CheckCircle2, Circle, Lightbulb } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { CheckCircle2, Circle } from "lucide-react";
 import type { Circuit } from "../../lib/types";
 import { EXERCISES } from "../../lib/exercises";
 import { EMPTY_CIRCUIT } from "../../lib/presets";
 import { maxBrightness, simulate } from "../../lib/solver";
+import { rate, type Rating } from "../../lib/score";
 import { useBoards } from "../../store/boardStore";
 import Board from "../Board";
 import Palette from "../Palette";
+import type { ConsigneData } from "../Consigne";
 import ExerciseShell from "../ExerciseShell";
 import { LoopSchematic } from "../schematics/Symbols";
 
@@ -16,6 +18,9 @@ const BOARD = "ex1";
 function withSwitches(c: Circuit, closed: boolean): Circuit {
   return { ...c, parts: c.parts.map((p) => ({ ...p, blown: false, closed: p.kind === "switch" ? closed : p.closed })) };
 }
+
+/** Nom des étapes notées, pour le bilan des erreurs. */
+const STEP_NAMES = ["Câbler sans court-circuit", "Commander la lampe avec l'interrupteur"];
 
 export default function CircuitSimple() {
   const circuit = useBoards((s) => s.boards[BOARD]) ?? EMPTY_CIRCUIT;
@@ -36,24 +41,68 @@ export default function CircuitSimple() {
   }, [circuit]);
 
   const success = checks.every((c) => c.ok);
+  const empty = circuit.parts.length === 0;
+  const live = useMemo(() => simulate(circuit), [circuit]);
+  const shorted = live.short || live.blown.length > 0 || circuit.parts.some((p) => p.blown);
+  const uncontrolled = checks.slice(0, 4).every((c) => c.ok) && !success;
+  const [errors, setErrors] = useState({ cablage: 0, commande: 0 });
+  /** Circuit déjà réussi à l'ouverture : on ne le note pas une deuxième fois. */
+  const [resumed, setResumed] = useState(success);
+  const [result, setResult] = useState<Rating[] | null>(null);
+
   useEffect(() => {
-    if (success) useBoards.getState().markDone(ex.id);
+    if (shorted && !result && !resumed) setErrors((e) => ({ ...e, cablage: e.cablage + 1 }));
+  }, [shorted]);
+  useEffect(() => {
+    if (uncontrolled && !result && !resumed) setErrors((e) => ({ ...e, commande: e.commande + 1 }));
+  }, [uncontrolled]);
+  useEffect(() => {
+    if (!empty) return;
+    setErrors({ cablage: 0, commande: 0 });
+    setResumed(false);
+    setResult(null);
+  }, [empty]);
+  useEffect(() => {
+    if (!success || resumed || result) return;
+    const r = [rate(errors.cablage), rate(errors.commande)];
+    setResult(r);
+    useBoards.getState().finish(ex.id, r);
   }, [success]);
+
+  const nDone = checks.filter((c) => c.ok).length;
+  const placed = checks.slice(0, 3).every((c) => c.ok);
+  const consigne: ConsigneData = success
+    ? { label: "", progress: 1, done: true, ratings: result ?? undefined, stepNames: STEP_NAMES, total: 2, prompt: "Bravo, ton circuit fonctionne !" }
+    : {
+        label: `Étape ${!placed ? 1 : !checks[3].ok ? 2 : 3} / 3`,
+        progress: nDone / checks.length,
+        where: "plateau",
+        ...(!placed
+          ? {
+              prompt: "Pose une batterie, un interrupteur et une lampe.",
+              detail: "Clique sur un élément au-dessus du plateau, ou fais-le glisser dessus.",
+            }
+          : !checks[3].ok
+            ? {
+                prompt: "Relie les éléments : tire un fil d'une borne jaune à l'autre.",
+                detail: "Le courant doit partir du +, traverser l'interrupteur et la lampe, puis revenir au −. Pour le retour, tu peux utiliser une masse.",
+              }
+            : {
+                prompt: "Place l'interrupteur sur le trajet du courant pour pouvoir éteindre la lampe.",
+                detail: "La lampe reste allumée même quand l'interrupteur est ouvert. Clique sur un fil pour le sélectionner, puis supprime-le.",
+              }),
+      };
 
   return (
     <ExerciseShell
       ex={ex}
+      consigne={consigne}
       boardTop={<Palette boardId={BOARD} />}
       board={<Board boardId={BOARD} preset={EMPTY_CIRCUIT} editable />}
       planTitle="Schéma de principe"
       plan={<LoopSchematic />}
       activity={
         <div className="space-y-4 text-base">
-          <ol className="list-decimal space-y-1 pl-6 text-lg text-slate-700">
-            <li>Pose une batterie, un interrupteur et une lampe (clic ou glisser).</li>
-            <li>Tire les fils d'une borne jaune à l'autre. Pour le retour, tu peux utiliser une masse.</li>
-            <li>Clique sur l'interrupteur pour le fermer.</li>
-          </ol>
           <div>
             <h3 className="mb-2 text-lg font-bold">Ta progression</h3>
             <ul className="space-y-1.5">
@@ -68,10 +117,10 @@ export default function CircuitSimple() {
           {success && (
             <div className="callout-success">
               <p className="mb-1 flex items-center gap-2 text-lg font-bold">
-                <Lightbulb className="h-5 w-5" /> Bravo, ton circuit fonctionne !
+                Ce qu'il faut retenir
               </p>
               <p>
-                <strong>À retenir :</strong> le courant part du <strong>+</strong>, traverse la <strong>lampe</strong> et revient au{" "}
+                Le courant part du <strong>+</strong>, traverse la <strong>lampe</strong> et revient au{" "}
                 <strong>−</strong>. L'interrupteur ouvre ou ferme ce chemin. Sur véhicule, le retour se fait par la{" "}
                 <strong>masse</strong> (la caisse), reliée au − batterie : un seul fil suffit jusqu'au consommateur.
               </p>

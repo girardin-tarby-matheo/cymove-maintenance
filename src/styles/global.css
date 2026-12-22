@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* Direction artistique CyMoVE (reprise du module « Quand les hackers ciblent nos voitures ») :
-   fond cyan très clair, cartes blanches très arrondies, accents cyan, boutons bleu vif. */
+/* Couleurs CyMoVE (fond cyan très clair, bleus) dans un habillage de fiche d'atelier :
+   aplats, traits nets, angles à peine arrondis. Pas d'ombre, pas de dégradé, pas de pastille. */
 @theme {
   --color-sky-50: #effbfe;
   --color-sky-100: #e1f6fb;
@@ -17,9 +17,14 @@
   --color-ink: #34505f;
   --color-brand: #2f6fed;
   --color-teal: #107aa5;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-line: #b9dfe8;
+  --color-ok: #38b06c;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --font-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, sans-serif;
   /* Titre du module dans l'en-tête : police géométrique et amicale, différente des titres. */
-  --font-brand: "Outfit", "Inter", sans-serif;
+  --font-brand: "Outfit", "Barlow", sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -29,7 +34,8 @@ html {
 }
 
 body {
-  color: #4a6577;
+  color: #46606b;
+  word-spacing: 0.06em;
   background: #effbfe;
 }
 
@@ -43,55 +49,57 @@ body {
     color: var(--color-navy);
   }
   h1 {
-    letter-spacing: -0.035em;
-    word-spacing: 0.06em;
+    letter-spacing: -0.02em;
     line-height: 1.1;
   }
   h2,
   h3 {
-    letter-spacing: -0.03em;
+    letter-spacing: -0.01em;
   }
 }
 
 @layer components {
   /* Boutons */
   .btn {
-    @apply inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-base font-semibold text-slate-700 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 disabled:opacity-40;
+    @apply inline-flex items-center gap-2 rounded-lg border border-teal bg-white px-4 py-2 text-base font-semibold text-teal hover:bg-sky-100 disabled:opacity-40;
   }
   .btn-on {
-    @apply border-brand bg-[#eef4ff] text-brand;
+    @apply border-teal bg-teal text-white hover:bg-teal;
   }
   .btn-primary {
-    @apply inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-2.5 text-base font-bold text-white shadow-[0_4px_14px_rgba(47,111,237,0.3)] transition hover:bg-[#245ad0] disabled:opacity-40 disabled:shadow-none;
+    @apply inline-flex items-center gap-2 rounded-lg border border-brand bg-brand px-5 py-2 text-base font-semibold text-white hover:border-[#1f4fc0] hover:bg-[#1f4fc0] disabled:opacity-40;
   }
-  /* Panneau « quiz » : dégradé bleu, texte blanc */
-  .glass {
-    @apply rounded-[24px] bg-[linear-gradient(345.37deg,rgba(255,255,255,0.63)_-38.59%,#107aa5_138.59%)] text-white shadow-[0_17px_32px_rgba(79,156,178,0.18)];
-  }
-  /* Étiquette (niveau, statut) */
-  .pill {
-    @apply inline-flex items-center rounded-full border border-sky-300 bg-[#e8f9fc] px-3 py-0.5 text-[13px] font-extrabold tracking-wide text-sky-600 uppercase;
+  /* Lien simple */
+  .link {
+    /* Bordure plutôt que soulignement : le trait reste continu sous les espaces et la flèche. */
+    @apply border-b border-current font-semibold text-teal hover:text-navy;
   }
   /* Bloc principal */
   .card {
+    @apply rounded-lg border border-line bg-white;
+  }
+  /* Cases des niveaux, sur l'accueil */
+  .level-card {
     @apply rounded-[20px] border border-[rgba(157,210,225,0.6)] bg-white shadow-[0_17px_32px_rgba(79,156,178,0.12),0_2px_7px_rgba(62,123,141,0.08)];
+  }
+  .level-pill {
+    @apply inline-flex items-center rounded-full border border-sky-300 bg-[#e8f9fc] px-3 py-0.5 text-[13px] font-extrabold tracking-wide text-sky-600 uppercase;
   }
   /* Encadré secondaire dans une carte */
   .tile {
-    @apply rounded-2xl border border-[rgba(157,210,225,0.6)] bg-white p-3;
+    @apply rounded-lg border border-line bg-white p-3;
   }
-  /* Petit titre de section en capitales cyan */
-  .eyebrow {
-    @apply text-[12px] font-extrabold tracking-[0.13em] text-sky-500 uppercase;
-  }
-  /* Encadré « À retenir » : barre cyan à gauche */
-  .callout {
-    @apply rounded-2xl border-l-4 border-sky-500 bg-white px-5 py-4 text-ink shadow-[0_10px_25px_rgba(11,40,80,0.05)];
-  }
-  /* Encadré de réussite : même forme, barre verte */
+  /* Encadré de fin de niveau, « À retenir » */
   .callout-success {
-    @apply rounded-2xl border-l-4 border-[#38b06c] bg-white px-5 py-4 text-ink shadow-[0_10px_25px_rgba(11,40,80,0.05)];
+    @apply rounded-lg bg-green-50 px-4 py-3 text-green-950;
   }
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 .current-flow {

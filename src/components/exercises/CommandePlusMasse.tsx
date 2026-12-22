@@ -2,8 +2,10 @@ import { useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { EXERCISES } from "../../lib/exercises";
 import { PLUS_MASSE_CIRCUIT } from "../../lib/presets";
+import { rate } from "../../lib/score";
 import { useBoards } from "../../store/boardStore";
 import Board from "../Board";
+import { ZoneBadge, type ConsigneData } from "../Consigne";
 import ExerciseShell from "../ExerciseShell";
 import { ChainSchematic } from "../schematics/Symbols";
 
@@ -15,9 +17,15 @@ const EXPLAIN = {
   B: "Exact : la lampe est alimentée en permanence, l'interrupteur coupe son retour à la masse.",
 };
 
+/** Nom des étapes notées, pour le bilan des erreurs. */
+const STEP_NAMES = ["Montage A", "Montage B"];
+
 export default function CommandePlusMasse() {
   const [answers, setAnswers] = useState<Partial<Record<"A" | "B", Answer>>>({});
   const [checked, setChecked] = useState(false);
+  const [errors, setErrors] = useState({ A: 0, B: 0 });
+  const [toggled, setToggled] = useState<string[]>([]);
+  const [planClicked, setPlanClicked] = useState(false);
   const allGood = checked && answers.A === EXPECTED.A && answers.B === EXPECTED.B;
 
   const choose = (m: "A" | "B", a: Answer) => {
@@ -27,16 +35,53 @@ export default function CommandePlusMasse() {
 
   const verify = () => {
     setChecked(true);
-    if (answers.A === EXPECTED.A && answers.B === EXPECTED.B) useBoards.getState().markDone(ex.id);
+    const next = { ...errors };
+    for (const m of ["A", "B"] as const) if (answers[m] !== EXPECTED[m]) next[m]++;
+    setErrors(next);
+    if (answers.A === EXPECTED.A && answers.B === EXPECTED.B) useBoards.getState().finish(ex.id, [rate(next.A), rate(next.B)]);
   };
+
+  const tried = toggled.length;
+  const consigne: ConsigneData = allGood
+    ? { label: "", done: true, stepNames: STEP_NAMES, ratings: [rate(errors.A), rate(errors.B)], total: 2, prompt: "Bravo, tu sais reconnaître les deux montages !" }
+    : tried < 2
+      ? {
+          label: "Étape 1 / 2",
+          progress: tried / 4,
+          where: "plateau",
+          prompt: "Sur le plateau, clique sur les interrupteurs A et B pour les fermer.",
+          detail: "Regarde chaque lampe s'allumer. Le schéma sert seulement à lire : il n'est pas cliquable.",
+          feedback: planClicked
+            ? { kind: "hint", text: "Ici, tu es sur le schéma. Clique sur les interrupteurs du plateau." }
+            : null,
+        }
+      : {
+          label: "Étape 2 / 2",
+          progress: 0.5,
+          where: "reponses",
+          prompt: "Pour chaque montage, choisis « au + » ou « à la masse », puis vérifie.",
+          detail: "Interrupteur entre le + et la lampe : au +. Interrupteur entre la lampe et la masse : à la masse.",
+          feedback: checked ? { kind: "bad", text: "Pas encore : corrige la réponse marquée en rouge, puis vérifie à nouveau." } : null,
+        };
 
   return (
     <ExerciseShell
       ex={ex}
-      board={<Board boardId="ex2" preset={PLUS_MASSE_CIRCUIT} />}
+      consigne={consigne}
+      answersFirst
+      board={
+        <Board
+          boardId="ex2"
+          preset={PLUS_MASSE_CIRCUIT}
+          onSelect={({ id }) => {
+            setPlanClicked(false);
+            if (id === "sA" || id === "sB") setToggled((t) => (t.includes(id) ? t : [...t, id]));
+          }}
+        />
+      }
       planTitle="Schémas des deux montages"
       plan={
-        <div className="space-y-2">
+        <div className="space-y-2" onClick={() => setPlanClicked(true)}>
           <ChainSchematic
             title="Montage A"
             items={[
@@ -57,10 +102,10 @@ export default function CommandePlusMasse() {
       }
       activity={
         <div className="space-y-4 text-base">
-          <p className="text-lg text-slate-700">
-            Actionne les interrupteurs et regarde le schéma : dans chaque montage, l'interrupteur est-il placé côté{" "}
-            <strong>+</strong> (entre le fusible et la lampe) ou côté <strong>masse</strong> (entre la lampe et la masse) ?
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-bold">Tes réponses</h2>
+            <ZoneBadge zone="reponses" />
+          </div>
           <div className="space-y-3">
             {(["A", "B"] as const).map((m) => {
               const ok = answers[m] === EXPECTED[m];
@@ -69,7 +114,7 @@ export default function CommandePlusMasse() {
                   <p className="mb-2 text-lg font-semibold">Montage {m} : commande…</p>
                   <div className="flex flex-wrap gap-2">
                     {(["plus", "masse"] as const).map((a) => (
-                      <button key={a} className={`btn ${answers[m] === a ? "btn-on" : ""}`} onClick={() => choose(m, a)}>
+                      <button key={a} className={`btn ${answers[m] === a ? "btn-on" : ""}`} disabled={allGood} onClick={() => choose(m, a)}>
                         {a === "plus" ? "au +" : "à la masse"}
                       </button>
                     ))}
@@ -83,7 +128,7 @@ export default function CommandePlusMasse() {
                 </div>
               );
             })}
-            <button className="btn-primary" onClick={verify} disabled={!answers.A || !answers.B}>
+            <button className="btn-primary" onClick={verify} disabled={!answers.A || !answers.B || checked}>
               Vérifier
             </button>
           </div>

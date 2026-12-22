@@ -1,8 +1,12 @@
 import { useEffect, useState, type ComponentType } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { EXERCISES } from "../lib/exercises";
+import { mention } from "../lib/score";
 import { useBoards } from "../store/boardStore";
 import Partners from "./Partners";
+import { RetryContext } from "./Consigne";
+import Progress from "./Progress";
+import { Legend, Segments } from "./Score";
 import CircuitSimple from "./exercises/CircuitSimple";
 import CommandePlusMasse from "./exercises/CommandePlusMasse";
 import DiagnosticPanne from "./exercises/DiagnosticPanne";
@@ -33,32 +37,103 @@ function useHashRoute() {
 
 function Home() {
   const done = useBoards((s) => s.done);
+  const results = useBoards((s) => s.results);
+  const next = EXERCISES.find((e) => !done[e.id]);
+  const [confirm, setConfirm] = useState(false);
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="font-display text-[clamp(40px,5vw,64px)] font-bold leading-[1.1]">Atelier électricité automobile</h1>
+    <div className="mx-auto max-w-6xl px-6 py-10">
+      <h1 className="font-display text-[clamp(36px,4.4vw,56px)] font-bold leading-[1.05]">Atelier électricité automobile</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed">
-        Des situations d'atelier pour apprendre, pas à pas, à construire un circuit, à lire un schéma électrique et à trouver une panne. Commence par
-        le niveau 1.
+        Des situations d'atelier pour apprendre, pas à pas, à construire un circuit, à lire un schéma électrique et à trouver une panne.
       </p>
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
+      <Progress />
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
         {EXERCISES.map((ex) => (
-          <a key={ex.id} href={`#/${ex.id}`} className="card group flex flex-col gap-3 p-7 transition md:odd:last:col-span-2 hover:-translate-y-0.5 hover:border-sky-300">
-            <div className="flex items-center justify-between">
-              <span className="pill">Niveau {ex.niveau}</span>
-              {done[ex.id] && (
-                <span className="flex items-center gap-1 text-sm font-semibold text-green-700">
-                  <CheckCircle2 className="h-4 w-4" /> Réussi
-                </span>
+          <a
+            key={ex.id}
+            href={`#/${ex.id}`}
+            className={`level-card group flex flex-col gap-3 p-7 transition md:odd:last:col-span-2 hover:-translate-y-0.5 hover:border-sky-300 ${
+              ex === next ? "border-brand ring-1 ring-brand" : ""
+            }`}
+          >
+            <div className="flex min-h-8 items-center justify-between">
+              <span className="level-pill">Niveau {ex.niveau}</span>
+              {results[ex.id] ? (
+                <span className={`rounded-full px-3 py-0.5 text-base font-bold ${mention(results[ex.id]).badge}`}>{mention(results[ex.id]).label}</span>
+              ) : (
+                done[ex.id] && (
+                  <span className="flex items-center gap-1 text-base font-semibold text-green-800">
+                    <CheckCircle2 className="h-5 w-5" /> Réussi
+                  </span>
+                )
               )}
             </div>
             <h2 className="text-2xl font-bold group-hover:text-sky-600">{ex.title}</h2>
             <p className="text-lg">{ex.short}</p>
-            <span className="mt-auto flex items-center gap-1 pt-2 font-semibold text-sky-600">
-              Ouvrir <ArrowRight className="h-5 w-5" />
-            </span>
+            <div className="mt-auto pt-2">
+              {ex === next ? (
+                <span className="btn-primary rounded-[12px]">
+                  Commencer <ArrowRight className="h-5 w-5" />
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 py-2.5 font-semibold text-sky-600">
+                  {done[ex.id] ? "Refaire" : "Ouvrir"} <ArrowRight className="h-5 w-5" />
+                </span>
+              )}
+            </div>
           </a>
         ))}
       </div>
+      {Object.keys(results).length > 0 && (
+        <section className="card mt-8 p-6 md:p-7">
+          <h2 className="text-2xl font-bold">Tes erreurs</h2>
+          <p className="mt-1 mb-3 text-base">Un trait par étape, sur ta meilleure partie de chaque niveau.</p>
+          <Legend />
+          <ul className="mt-6 space-y-6 text-base">
+            {EXERCISES.filter((ex) => results[ex.id]).map((ex) => {
+              const missed = results[ex.id].filter((r) => r !== "premier").length;
+              return (
+                <li key={ex.id}>
+                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+                    <h3 className="text-lg font-bold">
+                      <a href={`#/${ex.id}`} className="hover:text-sky-600">
+                        Niveau {ex.niveau} : {ex.title}
+                      </a>
+                    </h3>
+                    <span>{missed === 0 ? "Aucune erreur" : `${missed} étape${missed > 1 ? "s" : ""} à revoir`}</span>
+                  </div>
+                  <Segments ratings={results[ex.id]} total={results[ex.id].length} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      {Object.keys(done).length > 0 && (
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-base">
+          {confirm ? (
+            <>
+              <span className="mr-2 font-semibold text-navy">Effacer tous les résultats de ce poste ?</span>
+              <button
+                className="btn"
+                onClick={() => {
+                  useBoards.getState().clearAll();
+                  setConfirm(false);
+                }}
+              >
+                Oui, effacer
+              </button>
+              <button className="btn" onClick={() => setConfirm(false)}>
+                Annuler
+              </button>
+            </>
+          ) : (
+            <button className="link" onClick={() => setConfirm(true)}>
+              Nouvel élève : repartir de zéro
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -66,6 +141,13 @@ function Home() {
 export default function App() {
   const route = useHashRoute();
   const View = VIEWS[route];
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => {
+    const ex = EXERCISES.find((e) => e.id === route);
+    if (ex) useBoards.getState().clearBoard(ex.board);
+    setAttempt((n) => n + 1);
+    window.scrollTo({ top: 0 });
+  };
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-[1800px] flex-col items-start gap-3 px-6 py-4 lg:px-8">
@@ -74,13 +156,19 @@ export default function App() {
           <span className="font-brand text-[22px] font-semibold text-navy">Quand le courant ne passe plus</span>
         </a>
         {View && (
-          <a href="#/" className="btn">
-            <ArrowLeft className="h-5 w-5" /> Tous les exercices
+          <a href="#/" className="link">
+            ← Tous les exercices
           </a>
         )}
       </header>
-      {View ? <View /> : <Home />}
-      <footer className="mx-auto mt-10 max-w-[1800px] border-t border-sky-100 px-6 pb-10 pt-10 lg:px-8">
+      {View ? (
+        <RetryContext.Provider value={retry}>
+          <View key={`${route}-${attempt}`} />
+        </RetryContext.Provider>
+      ) : (
+        <Home />
+      )}
+      <footer className="mx-auto mt-10 max-w-[1800px] border-t border-line px-6 pb-10 pt-10 lg:px-8">
         <Partners />
       </footer>
     </div>

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { CheckCircle2, XCircle, RotateCcw, Trophy } from "lucide-react";
 import { EXERCISES } from "../../lib/exercises";
 import { ANTIFOG_CIRCUIT } from "../../lib/presets";
 import { WIRE_COLORS } from "../../lib/parts";
+import { rate, type Rating } from "../../lib/score";
 import { useBoards } from "../../store/boardStore";
 import Board from "../Board";
+import type { ConsigneData } from "../Consigne";
 import ExerciseShell from "../ExerciseShell";
 import AntifogSchematic from "../schematics/AntifogSchematic";
 
@@ -75,10 +76,13 @@ const QUESTIONS: Question[] = [
   },
 ];
 
+/** Nom des étapes notées, pour le bilan des erreurs. */
+const STEP_NAMES = QUESTIONS.map((q) => q.notion);
+
 export default function LectureSchema() {
   const [idx, setIdx] = useState(0);
   const [errors, setErrors] = useState(0);
-  const [score, setScore] = useState(0);
+  const [ratings, setRatings] = useState<Rating[]>([]);
   const [feedback, setFeedback] = useState<{ ref: string; ok: boolean } | null>(null);
   const [boardHighlight, setBoardHighlight] = useState<string[]>([]);
   const [boardHint, setBoardHint] = useState(false);
@@ -91,7 +95,11 @@ export default function LectureSchema() {
     const ok = q.accept.includes(ref);
     setFeedback({ ref, ok });
     setBoardHighlight([ref]);
-    if (ok && errors === 0) setScore((s) => s + 1);
+    if (ok) {
+      const r = [...ratings, rate(errors)];
+      setRatings(r);
+      if (r.length === QUESTIONS.length) useBoards.getState().finish(ex.id, r);
+    }
     if (!ok) setErrors((e) => e + 1);
   };
 
@@ -99,27 +107,48 @@ export default function LectureSchema() {
     setFeedback(null);
     setErrors(0);
     setBoardHighlight([]);
-    const n = idx + 1;
-    setIdx(n);
-    if (n >= QUESTIONS.length) useBoards.getState().markDone(ex.id);
+    setIdx(idx + 1);
   };
 
-  const restart = () => {
-    setIdx(0);
-    setScore(0);
-    setErrors(0);
-    setFeedback(null);
-    setBoardHighlight([]);
-  };
+  const consigne: ConsigneData = finished
+    ? { label: "", done: true, ratings, stepNames: STEP_NAMES, total: QUESTIONS.length, prompt: "Bravo, tu sais te repérer sur un schéma constructeur !" }
+    : {
+        label: `Étape ${idx + 1} / ${QUESTIONS.length}`,
+        ratings,
+        total: QUESTIONS.length,
+        where: "schema",
+        prompt: q.prompt,
+        detail: `Notion : ${q.notion.toLowerCase()}.`,
+        feedback: feedback
+          ? {
+              kind: feedback.ok ? "ok" : "bad",
+              rating: feedback.ok ? ratings.at(-1) : undefined,
+              text: feedback.ok
+                ? q.explain
+                : errors >= 2
+                  ? "La bonne zone clignote en jaune sur le schéma. Clique dessus."
+                  : "Ce n'est pas cela. Essaie encore !",
+            }
+          : boardHint
+            ? { kind: "hint", text: "Ici, tu es sur le plateau. Clique sur le schéma constructeur." }
+            : null,
+        actions: feedback?.ok && (
+          <button className="btn" onClick={next}>
+            Continuer
+          </button>
+        ),
+      };
 
   return (
     <ExerciseShell
       ex={ex}
+      consigne={consigne}
       schemaFirst
       board={
         <Board
           boardId="ex3"
           preset={ANTIFOG_CIRCUIT}
+          locked
           highlight={boardHighlight}
           onPick={() => !finished && !feedback?.ok && setBoardHint(true)}
         />
@@ -135,48 +164,9 @@ export default function LectureSchema() {
       }
       activity={
         <div className="space-y-4 text-base">
-          {!finished ? (
-            <div className="glass space-y-4 p-5">
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-sky-100 px-3 py-1 font-semibold text-sky-800">
-                  Question {idx + 1} / {QUESTIONS.length} · {q.notion}
-                </span>
-                <span className="font-semibold text-white/90">Score : {score}</span>
-              </div>
-              <p className="text-2xl font-bold leading-snug text-white">{q.prompt}</p>
-              {boardHint && !feedback && (
-                <p className="rounded-2xl bg-amber-50 p-3 text-amber-900">👉 Clique sur le <strong>schéma constructeur</strong>, pas sur le plateau.</p>
-              )}
-              {feedback && (
-                <div className={`flex gap-2 rounded-2xl p-3 ${feedback.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
-                  {feedback.ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0" />}
-                  <p>
-                    {feedback.ok
-                      ? q.explain
-                      : errors >= 2
-                        ? "La bonne zone clignote en jaune sur le schéma. Clique dessus."
-                        : "Ce n'est pas cela. Essaie encore !"}
-                  </p>
-                </div>
-              )}
-              {feedback?.ok && (
-                <div className="flex items-center gap-3">
-                  <button className="btn" onClick={next}>
-                    Question suivante
-                  </button>
-                  <span className="text-white/90">L'élément est aussi mis en évidence sur le plateau.</span>
-                </div>
-              )}
-            </div>
-          ) : (
+          {finished && (
             <div className="callout-success space-y-3">
-              <p className="flex items-center gap-2 text-xl font-bold">
-                <Trophy className="h-6 w-6" /> Terminé : {score} / {QUESTIONS.length} du premier coup
-              </p>
-              <p>Tu sais maintenant repérer les principaux éléments d'un schéma constructeur. Passe au niveau 5 pour trouver des pannes au multimètre !</p>
-              <button className="btn" onClick={restart}>
-                <RotateCcw className="h-5 w-5" /> Recommencer
-              </button>
+              <p>Tu sais maintenant repérer les principaux éléments d'un schéma constructeur. Au niveau 5, tu vas trouver des pannes au multimètre.</p>
             </div>
           )}
           <details className="tile">
