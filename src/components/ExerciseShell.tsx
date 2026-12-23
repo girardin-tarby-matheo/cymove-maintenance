@@ -1,6 +1,6 @@
 import { useContext, type ReactNode } from "react";
 import { HardHat, UserRound } from "lucide-react";
-import type { ExerciseMeta } from "../lib/exercises";
+import { levelName, type ExerciseMeta } from "../lib/exercises";
 import { useBoards } from "../store/boardStore";
 import { mention, ratio } from "../lib/score";
 import { ErrorReport, Mention } from "./Score";
@@ -10,11 +10,13 @@ type Props = {
   ex: ExerciseMeta;
   /** Ce que l'élève doit faire maintenant (bandeau commun à tous les niveaux). */
   consigne: ConsigneData;
-  board: ReactNode;
+  /** Contenu libre, à la place du plateau, du schéma et de l'activité. */
+  children?: ReactNode;
+  board?: ReactNode;
   boardTop?: ReactNode;
-  plan: ReactNode;
-  planTitle: string;
-  activity: ReactNode;
+  plan?: ReactNode;
+  planTitle?: string;
+  activity?: ReactNode;
   /** Met le schéma en grand à la place du plateau (exercices de lecture). */
   schemaFirst?: boolean;
   /** Place l'activité (réponses) avant le schéma. */
@@ -33,6 +35,7 @@ const SPEAKER = {
 export default function ExerciseShell({
   ex,
   consigne,
+  children,
   board,
   boardTop,
   boardBottom,
@@ -65,7 +68,7 @@ export default function ExerciseShell({
     <div className="mx-auto max-w-[1800px] px-6 pb-10 pt-2 lg:px-8">
       <div className="mb-6">
         <h1 className="font-display text-3xl font-bold md:text-4xl">
-          <span className="text-teal">Niveau {ex.niveau}.</span> {ex.title}
+          <span className="text-teal">{levelName(ex)}.</span> {ex.title}
         </h1>
         <section className="card mt-4 max-w-5xl">
           <h2 className="border-b border-line px-5 py-2 text-lg font-bold">Situation professionnelle</h2>
@@ -100,7 +103,9 @@ export default function ExerciseShell({
           <Consigne data={consigne} ex={ex} />
         </div>
 
-        {tool ? (
+        {children ? (
+          children
+        ) : tool ? (
           <div className="space-y-4">
             <div className="grid gap-4 lg:grid-cols-[290px_minmax(0,1fr)]">
               {tool}
@@ -142,7 +147,7 @@ export default function ExerciseShell({
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
             <div className="min-w-0 flex-1 basis-80">
               <h2 className="flex flex-wrap items-center gap-3 text-2xl font-bold">
-                Niveau {ex.niveau} réussi {shown && <Mention ratings={shown} />}
+                {levelName(ex)} réussi {shown && <Mention ratings={shown} />}
               </h2>
               {shown && (
                 <p className="mt-2">

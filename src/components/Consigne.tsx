@@ -5,13 +5,14 @@ import { mention, RATINGS, type Rating } from "../lib/score";
 import { Segments } from "./Score";
 
 /** Endroit de la page où l'élève doit agir. */
-export type Zone = "plateau" | "schema" | "multimetre" | "reponses";
+export type Zone = "plateau" | "schema" | "multimetre" | "reponses" | "ecran";
 
 const WHERE: Record<Zone, string> = {
   plateau: "Sur le plateau",
   schema: "Sur le schéma",
   multimetre: "Sur le multimètre",
   reponses: "Dans les réponses",
+  ecran: "Sur l'écran",
 };
 
 export type ConsigneData = {

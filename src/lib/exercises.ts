@@ -12,7 +12,11 @@ export type ExerciseMeta = {
   /** Ce que le technicien doit savoir pour y répondre. */
   situation: string;
   objectif: string;
+  /** Niveau à part, hors de la progression : ce nom remplace « Niveau N ». */
+  extra?: string;
 };
+
+export const levelName = (ex: ExerciseMeta) => ex.extra ?? `Niveau ${ex.niveau}`;
 
 export const EXERCISES: ExerciseMeta[] = [
   {
@@ -74,5 +78,21 @@ export const EXERCISES: ExerciseMeta[] = [
     situation:
       "Comme à l'atelier, tu ne changes pas les pièces au hasard : tu mesures, tu raisonnes avec le schéma, puis tu désignes l'élément en défaut.",
     objectif: "Sur le plateau, mesure au multimètre, puis clique sur l'élément ou le fil en panne et valide ton diagnostic.",
+  },
+];
+
+/** Niveaux à part : ils ne comptent pas dans la progression du module. */
+export const EXTRAS: ExerciseMeta[] = [
+  {
+    id: "multiplexage",
+    niveau: 6,
+    extra: "Multiplexage",
+    board: "",
+    title: "Dépanner un réseau multiplexé",
+    short: "La direction est dure, le régulateur ne marche plus : remonte jusqu'à la panne avec un analyseur de trame et un multimètre.",
+    qui: "client",
+    demande: "La direction est devenue dure et le régulateur ne marche plus.",
+    situation: "Sur cette Peugeot 208, les calculateurs communiquent par un réseau de deux fils. L'analyseur de trame montre les messages qui y circulent. Il se branche sur la prise diagnostic.",
+    objectif: "Trouve la panne avec l'analyseur, prouve-la au multimètre, puis vérifie ta réparation.",
   },
 ];

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { EXERCISES } from "../lib/exercises";
+import { EXERCISES, EXTRAS, levelName, type ExerciseMeta } from "../lib/exercises";
 import { mention } from "../lib/score";
 import { useBoards } from "../store/boardStore";
 import Partners from "./Partners";
@@ -11,6 +11,7 @@ import CircuitSimple from "./exercises/CircuitSimple";
 import CommandePlusMasse from "./exercises/CommandePlusMasse";
 import DiagnosticPanne from "./exercises/DiagnosticPanne";
 import LectureSchema from "./exercises/LectureSchema";
+import Multiplexage from "./exercises/Multiplexage";
 import ParcoursCourant from "./exercises/ParcoursCourant";
 
 const VIEWS: Record<string, ComponentType> = {
@@ -19,6 +20,7 @@ const VIEWS: Record<string, ComponentType> = {
   "lecture-schema": LectureSchema,
   "parcours-courant": ParcoursCourant,
   "diagnostic-panne": DiagnosticPanne,
+  multiplexage: Multiplexage,
 };
 
 function useHashRoute() {
@@ -35,6 +37,47 @@ function useHashRoute() {
   return route;
 }
 
+/** Case d'un niveau. `next` : prochain niveau à faire. */
+function LevelCard({ ex, next }: { ex: ExerciseMeta; next: boolean }) {
+  const done = useBoards((s) => s.done);
+  const results = useBoards((s) => s.results);
+  return (
+    <a
+      key={ex.id}
+      href={`#/${ex.id}`}
+      className={`level-card group flex flex-col gap-3 p-7 transition md:odd:last:col-span-2 hover:-translate-y-0.5 hover:border-sky-300 ${
+        next ? "border-brand ring-1 ring-brand" : ""
+      }`}
+    >
+      <div className="flex min-h-8 items-center justify-between">
+        <span className="level-pill">{levelName(ex)}</span>
+        {results[ex.id] ? (
+          <span className={`rounded-full px-3 py-0.5 text-base font-bold ${mention(results[ex.id]).badge}`}>{mention(results[ex.id]).label}</span>
+        ) : (
+          done[ex.id] && (
+            <span className="flex items-center gap-1 text-base font-semibold text-green-800">
+              <CheckCircle2 className="h-5 w-5" /> Réussi
+            </span>
+          )
+        )}
+      </div>
+      <h2 className="text-2xl font-bold group-hover:text-sky-600">{ex.title}</h2>
+      <p className="text-lg">{ex.short}</p>
+      <div className="mt-auto pt-2">
+        {next ? (
+          <span className="btn-primary rounded-[12px]">
+            Commencer <ArrowRight className="h-5 w-5" />
+          </span>
+        ) : (
+          <span className="flex items-center gap-1 py-2.5 font-semibold text-sky-600">
+            {done[ex.id] ? "Refaire" : "Ouvrir"} <ArrowRight className="h-5 w-5" />
+          </span>
+        )}
+      </div>
+    </a>
+  );
+}
+
 function Home() {
   const done = useBoards((s) => s.done);
   const results = useBoards((s) => s.results);
@@ -49,39 +92,13 @@ function Home() {
       <Progress />
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         {EXERCISES.map((ex) => (
-          <a
-            key={ex.id}
-            href={`#/${ex.id}`}
-            className={`level-card group flex flex-col gap-3 p-7 transition md:odd:last:col-span-2 hover:-translate-y-0.5 hover:border-sky-300 ${
-              ex === next ? "border-brand ring-1 ring-brand" : ""
-            }`}
-          >
-            <div className="flex min-h-8 items-center justify-between">
-              <span className="level-pill">Niveau {ex.niveau}</span>
-              {results[ex.id] ? (
-                <span className={`rounded-full px-3 py-0.5 text-base font-bold ${mention(results[ex.id]).badge}`}>{mention(results[ex.id]).label}</span>
-              ) : (
-                done[ex.id] && (
-                  <span className="flex items-center gap-1 text-base font-semibold text-green-800">
-                    <CheckCircle2 className="h-5 w-5" /> Réussi
-                  </span>
-                )
-              )}
-            </div>
-            <h2 className="text-2xl font-bold group-hover:text-sky-600">{ex.title}</h2>
-            <p className="text-lg">{ex.short}</p>
-            <div className="mt-auto pt-2">
-              {ex === next ? (
-                <span className="btn-primary rounded-[12px]">
-                  Commencer <ArrowRight className="h-5 w-5" />
-                </span>
-              ) : (
-                <span className="flex items-center gap-1 py-2.5 font-semibold text-sky-600">
-                  {done[ex.id] ? "Refaire" : "Ouvrir"} <ArrowRight className="h-5 w-5" />
-                </span>
-              )}
-            </div>
-          </a>
+          <LevelCard key={ex.id} ex={ex} next={ex === next} />
+        ))}
+      </div>
+      <h2 className="mt-12 text-2xl font-bold">Pour aller plus loin</h2>
+      <div className="mt-4 grid">
+        {EXTRAS.map((ex) => (
+          <LevelCard key={ex.id} ex={ex} next={false} />
         ))}
       </div>
       {Object.keys(results).length > 0 && (
@@ -90,14 +107,14 @@ function Home() {
           <p className="mt-1 mb-3 text-base">Un trait par étape, sur ta meilleure partie de chaque niveau.</p>
           <Legend />
           <ul className="mt-6 space-y-6 text-base">
-            {EXERCISES.filter((ex) => results[ex.id]).map((ex) => {
+            {[...EXERCISES, ...EXTRAS].filter((ex) => results[ex.id]).map((ex) => {
               const missed = results[ex.id].filter((r) => r !== "premier").length;
               return (
                 <li key={ex.id}>
                   <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
                     <h3 className="text-lg font-bold">
                       <a href={`#/${ex.id}`} className="hover:text-sky-600">
-                        Niveau {ex.niveau} : {ex.title}
+                        {levelName(ex)} : {ex.title}
                       </a>
                     </h3>
                     <span>{missed === 0 ? "Aucune erreur" : `${missed} étape${missed > 1 ? "s" : ""} à revoir`}</span>
