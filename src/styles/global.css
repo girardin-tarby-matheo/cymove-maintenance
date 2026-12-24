@@ -138,5 +138,6 @@ summary:focus-visible {
   backface-visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
-  .partners-track { animation: none; }
+  .partners-track,
+  .current-flow { animation: none; }
 }

@@ -12,15 +12,20 @@ export default function NodeGlyph({ id, className }: { id: NodeId; className?: s
 }
 
 const DRAWINGS: Record<NodeId, React.ReactNode> = {
-  // Boîtier de servitude avec ses fusibles.
+  // Le boîtier central surveille les portes : la voiture, avec sa porte en rouge.
   boitier: (
-    <g>
-      <rect x={8} y={8} width={80} height={56} rx={7} fill="#e2e8f0" stroke={LINE} strokeWidth={2} />
-      {["#3b82f6", "#dc2626", "#f59e0b", "#3b82f6"].map((c, i) => (
-        <rect key={i} x={17 + i * 16} y={17} width={11} height={17} rx={2} fill={c} />
+    <g strokeWidth={2} strokeLinejoin="round">
+      <path d="M4 52 V41 Q4 35 11 34 L23 31 L36 13 Q38 10 42 10 H66 Q70 10 73 13 L84 31 Q92 33 92 41 V52 Q92 55 89 55 H7 Q4 55 4 52 Z" fill="#cbd5e1" stroke="#475569" />
+      <path d="M67 16 H68 Q69 16 70 17.5 L78 31 H67 Z" fill="#334155" />
+      <path d="M31 32 L41 16 H62 V52 H35 Q31 52 31 48 Z" fill="#dc2626" stroke="#991b1b" />
+      <path d="M37 31 L44 20 H58 V31 Z" fill="#334155" />
+      <path d="M50 38 H57" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
+      {[21, 75].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy={55} r={10} fill="#1e293b" />
+          <circle cx={x} cy={55} r={4} fill="#cbd5e1" />
+        </g>
       ))}
-      <rect x={17} y={43} width={27} height={12} rx={2} fill="#111827" />
-      <rect x={50} y={43} width={26} height={12} rx={2} fill="#94a3b8" />
     </g>
   ),
   // Bloc moteur : cache, bloc, poulie.

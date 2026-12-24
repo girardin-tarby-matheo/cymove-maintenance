@@ -167,27 +167,30 @@ export default function Multiplexage() {
         </section>
       ) : step === "cours" ? (
         <section className="card px-5 py-6 text-lg leading-snug text-navy lg:px-8">
-          <p className="max-w-4xl">
+          <p className="max-w-[90ch] text-pretty">
             Les calculateurs partagent leurs informations sur deux fils, CAN H et CAN L. Chacun envoie ses trames, et tous les autres peuvent les lire. La vitesse est mesurée par les freins, mais la direction et le
             compteur s'en servent aussi.
           </p>
           <h2 className="mt-6 text-lg font-bold">Une trame relevée sur une 208 en train de rouler</h2>
-          <dl className="mt-3 grid max-w-4xl border-2 border-navy sm:grid-cols-3 [&>div]:p-4 [&>div+div]:border-navy max-sm:[&>div+div]:border-t-2 sm:[&>div+div]:border-l-2 [&_dd]:mt-2 [&_dt]:text-base [&_dt]:font-semibold [&_strong]:block [&_strong]:font-mono [&_strong]:text-3xl">
+          <dl className="mt-3 grid overflow-hidden rounded-lg border-2 border-sky-900 sm:grid-cols-3 max-sm:[&>div+div]:border-t-2 sm:[&>div+div]:border-l-2 [&>div+div]:border-sky-900 [&_dd]:px-4 [&_dd]:pb-4 [&_dt]:text-lg [&_dt]:font-bold [&_strong]:mb-3 [&_strong]:block [&_strong]:bg-[#c9d8b6] [&_strong]:px-4 [&_strong]:py-3 [&_strong]:font-mono [&_strong]:text-4xl [&_strong]:text-slate-900">
             <div>
               <dt>
-                <strong>38D</strong>Identifiant
+                <strong>38D</strong>
+                <span className="px-4">Identifiant</span>
               </dt>
               <dd>Il indique de quelle trame il s'agit. Ici, celle des freins.</dd>
             </div>
             <div>
               <dt>
-                <strong>12 6F</strong>Données
+                <strong>12 6F</strong>
+                <span className="px-4">Données</span>
               </dt>
               <dd>L'information, en code. L'analyseur la traduit : 47{"\u00a0"}km/h.</dd>
             </div>
             <div>
               <dt>
-                <strong>CRC</strong>Contrôle
+                <strong>CRC</strong>
+                <span className="px-4">Contrôle</span>
               </dt>
               <dd>Il permet de repérer une trame abîmée, qui est alors renvoyée.</dd>
             </div>
@@ -204,8 +207,18 @@ export default function Multiplexage() {
             </figure>
           )}
           <div className="grid items-start gap-4 lg:grid-cols-2">
-            <section className="card min-w-0">
-              <h2 className="border-b border-line px-5 py-2 text-lg font-bold">Réseau de la voiture</h2>
+            <section className="card relative z-10 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-x-6 border-b border-line px-4 py-2 sm:px-5">
+                <h2 className="text-lg font-bold">Réseau de la voiture</h2>
+                <p className="flex gap-4 text-base font-semibold text-navy">
+                  {(["h", "l"] as const).map((w) => (
+                    <span key={w} className="flex items-center gap-2">
+                      <span className="h-1.5 w-6" style={{ background: WIRES[w].color }} />
+                      {WIRES[w].name}
+                    </span>
+                  ))}
+                </p>
+              </div>
               <div className="p-4 sm:px-5">
                 <Network
                   states={states}
@@ -216,6 +229,8 @@ export default function Multiplexage() {
                   probes={step === "prouver" ? probes : undefined}
                   onTerminal={step === "prouver" && !solved ? place : undefined}
                   repaired={repaired ? CUT.before : undefined}
+                  plugged={step !== "prouver"}
+                  live={road}
                 />
                 {!known && (
                   <button className="btn-primary mt-5" disabled={!picked.length} onClick={checkSilent}>
